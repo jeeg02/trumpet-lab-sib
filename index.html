@@ -1,0 +1,2647 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trumpet Lab Si♭ — Intonazione, Dinamica, Timbro & Repertorio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #18181b;
+            color: #e4e4e7;
+            user-select: none;
+        }
+        /* Custom scrollbar scura */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #18181b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #52525b;
+        }
+        select, input[type="number"] {
+            background-color: #18181b;
+            color: #f4f4f5;
+            border: 1px solid #3f3f46;
+            border-radius: 0.5rem;
+            padding: 0.35rem 0.6rem;
+            font-weight: 600;
+            outline: none;
+        }
+        select:focus, input[type="number"]:focus {
+            border-color: #38bdf8;
+        }
+        input[type="range"] {
+            accent-color: #fbbf24;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-2 sm:p-4 gap-3">
+
+    <!-- ==================== MODALE DIALOGO PERSONALIZZATO (NO ALERT/CONFIRM) ==================== -->
+    <div id="customDialog" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-[#202024] border border-zinc-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 id="dialogTitle" class="text-xl font-bold text-amber-400 mb-3">Titolo</h3>
+            <p id="dialogMessage" class="text-sm text-zinc-300 whitespace-pre-line mb-6 leading-relaxed">Messaggio</p>
+            <div id="dialogButtons" class="flex justify-end gap-3">
+                <!-- Bottoni inseriti dinamicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== RIGA 0: BARRA CONTROLLI PRINCIPALE ==================== -->
+    <header class="bg-[#27272a] border border-zinc-700/70 rounded-xl p-3 shadow-lg flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <!-- Pulsante Attiva Microfono -->
+            <button id="btnMic" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-lg shadow transition flex items-center gap-2 cursor-pointer">
+                <span id="micDot" class="w-2.5 h-2.5 rounded-full bg-white animate-pulse hidden"></span>
+                <span id="btnMicText">Attiva Microfono</span>
+            </button>
+
+            <!-- Target Nota -->
+            <div class="flex items-center gap-1.5 bg-[#18181b] px-2.5 py-1.5 rounded-lg border border-zinc-700">
+                <label id="lblTarget" for="comboNota" class="text-xs sm:text-sm font-bold text-zinc-300">Target:</label>
+                <select id="comboNota" class="text-xs sm:text-sm border-none bg-transparent py-0.5 cursor-pointer"></select>
+            </div>
+
+            <!-- Pulsante Ascolta / Drone -->
+            <button id="btnDrone" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-3.5 py-2 rounded-lg text-xs sm:text-sm shadow transition cursor-pointer">
+                Ascolta Nota
+            </button>
+
+            <!-- Diapason -->
+            <div class="flex items-center gap-1.5 bg-[#18181b] px-2.5 py-1.5 rounded-lg border border-zinc-700">
+                <label id="lblDiapason" for="comboDiapason" class="text-xs sm:text-sm font-bold text-zinc-300">Diapason:</label>
+                <select id="comboDiapason" class="text-xs sm:text-sm border-none bg-transparent py-0.5 cursor-pointer">
+                    <option value="440">440 Hz</option>
+                    <option value="442">442 Hz</option>
+                </select>
+            </div>
+
+            <!-- Tempo BPM -->
+            <div class="flex items-center gap-1.5 bg-[#18181b] px-2.5 py-1.5 rounded-lg border border-zinc-700">
+                <label id="lblTempo" for="comboBpm" class="text-xs sm:text-sm font-bold text-zinc-300">Tempo:</label>
+                <select id="comboBpm" class="text-xs sm:text-sm border-none bg-transparent py-0.5 cursor-pointer">
+                    <option value="60" selected>60 BPM</option>
+                    <option value="80">80 BPM</option>
+                    <option value="100">100 BPM</option>
+                    <option value="120">120 BPM</option>
+                </select>
+            </div>
+
+            <!-- Tolleranza Zona Verde -->
+            <div class="flex items-center gap-1.5 bg-[#18181b] px-2.5 py-1.5 rounded-lg border border-zinc-700">
+                <span id="lblVerde" class="text-xs sm:text-sm font-bold text-emerald-400">Verde:</span>
+                <button id="btnTolMinus" class="w-7 h-7 bg-zinc-700 hover:bg-zinc-600 text-white font-bold rounded flex items-center justify-center cursor-pointer">-</button>
+                <span id="lblValoreTol" class="text-xs sm:text-sm font-bold text-emerald-400 min-w-[54px] text-center">+/-10 c</span>
+                <button id="btnTolPlus" class="w-7 h-7 bg-zinc-700 hover:bg-zinc-600 text-white font-bold rounded flex items-center justify-center cursor-pointer">+</button>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 ml-auto">
+            <!-- Selettore Lingua IT / EN -->
+            <div class="flex items-center bg-[#18181b] p-1 rounded-lg border border-zinc-700" role="group" aria-label="Language Switcher">
+                <button id="btnLangIt" class="px-2.5 py-1 rounded-md text-xs font-extrabold bg-amber-500 text-zinc-950 shadow transition cursor-pointer">🇮🇹 IT</button>
+                <button id="btnLangEn" class="px-2.5 py-1 rounded-md text-xs font-extrabold text-zinc-400 hover:text-white transition cursor-pointer">🇬🇧 EN</button>
+            </div>
+
+            <!-- Pulsante Dona PayPal -->
+            <a href="https://paypal.me/trumpetlab" target="_blank" rel="noopener noreferrer"
+               class="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 font-extrabold px-3.5 py-2 rounded-lg text-xs sm:text-sm shadow transition flex items-center gap-1.5 cursor-pointer">
+                <span>☕</span> <span id="btnDonateText">Dona</span>
+            </a>
+
+            <button id="btnSpartiti" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-4 py-2 rounded-lg text-xs sm:text-sm shadow transition flex items-center gap-1.5 cursor-pointer">
+                <span>🎼</span> <span id="btnSpartitiText">Repertorio Brani</span>
+            </button>
+            <div id="lblContatore" class="bg-[#18181b] border border-emerald-500/40 text-emerald-400 font-extrabold px-3.5 py-1.5 rounded-lg text-sm">
+                Serie: 0
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== RIGA 1: BARRA SCALE ED ESERCIZI GUIDATI ==================== -->
+    <section class="bg-[#202024] border border-zinc-700/80 rounded-xl p-3 flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2">
+            <label id="lblEsercizio" for="comboEsercizi" class="text-sm font-bold text-sky-400">Esercizio:</label>
+            <select id="comboEsercizi" class="text-sm cursor-pointer"></select>
+            <button id="btnRiavviaScala" class="bg-zinc-700 hover:bg-zinc-600 text-zinc-200 font-bold px-3 py-1.5 rounded-lg text-xs sm:text-sm transition cursor-pointer">
+                Riavvia
+            </button>
+        </div>
+        <div id="frameSequenzaNote" class="flex flex-wrap items-center gap-1.5 flex-1">
+            <span class="text-xs sm:text-sm text-zinc-400">Seleziona una scala per allenarti passo dopo passo (avanza ogni 4 quarti)</span>
+        </div>
+    </section>
+
+    <!-- ==================== RIGA 2 & 3: NOTA PRINCIPALE, PISTONI E BARRA INTONAZIONE ==================== -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <!-- Nota Principale & Barra Intonazione -->
+        <div class="lg:col-span-8 bg-[#202024] border border-zinc-700/80 rounded-xl p-4 flex flex-col justify-between">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex flex-col items-center sm:items-start">
+                    <span id="lblNotaHeader" class="text-xs font-bold tracking-wider uppercase text-zinc-400">Nota Tromba (Si♭)</span>
+                    <div id="lblNota" class="text-7xl sm:text-8xl font-black tracking-tight text-zinc-500 leading-none my-1">--</div>
+                </div>
+                <div class="flex flex-col items-center sm:items-end text-center sm:text-right gap-1">
+                    <div id="lblStato" class="text-base sm:text-lg font-extrabold text-zinc-400">Attiva il microfono o scegli una scala in alto...</div>
+                    <div id="lblStabilita" class="text-sm font-bold text-sky-400">Stabilità flusso d'aria: -- %</div>
+                    <div id="lblConfronto" class="text-xs sm:text-sm text-zinc-400">Zona ottimale: +/-10 cents dal riferimento</div>
+                </div>
+            </div>
+
+            <!-- Canvas Barra Istantanea Intonazione -->
+            <div class="w-full h-20 mt-3 relative">
+                <canvas id="canvasBarra" class="w-full h-full rounded-lg"></canvas>
+            </div>
+        </div>
+
+        <!-- Grafica Pistoni (1 - 2 - 3) -->
+        <div class="lg:col-span-4 bg-[#202024] border border-zinc-700/80 rounded-xl p-4 flex flex-col items-center justify-center">
+            <span id="lblDiteggiaturaHeader" class="text-xs font-bold tracking-wider uppercase text-zinc-400 mb-3">Diteggiatura Pistoni</span>
+            <div class="flex items-center justify-center gap-4 my-1">
+                <div id="pistone1" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-zinc-800 border-2 border-zinc-600 flex items-center justify-center text-2xl sm:text-3xl font-black text-zinc-400 shadow-inner transition-all duration-150">1</div>
+                <div id="pistone2" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-zinc-800 border-2 border-zinc-600 flex items-center justify-center text-2xl sm:text-3xl font-black text-zinc-400 shadow-inner transition-all duration-150">2</div>
+                <div id="pistone3" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-zinc-800 border-2 border-zinc-600 flex items-center justify-center text-2xl sm:text-3xl font-black text-zinc-400 shadow-inner transition-all duration-150">3</div>
+            </div>
+            <div id="lblInfoPistoni" class="text-sm font-bold text-sky-400 mt-3 text-center">Suona o scegli una nota</div>
+        </div>
+    </main>
+
+    <!-- ==================== RIGA 4: DINAMICA (pp-ff) E ANALISI TIMBRICA ==================== -->
+    <section class="bg-[#202024] border border-zinc-700/80 rounded-xl p-3.5 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Dinamica -->
+        <div>
+            <div class="flex justify-between items-center mb-1.5">
+                <span id="lblDinamicaTitle" class="text-xs sm:text-sm font-bold text-zinc-400">DINAMICA (Volume):</span>
+                <span id="lblDinamicaVal" class="text-xs sm:text-sm font-bold text-zinc-500">--</span>
+            </div>
+            <div class="w-full h-6 bg-[#18181b] rounded-md overflow-hidden border border-zinc-700">
+                <canvas id="canvasDinamica" class="w-full h-full"></canvas>
+            </div>
+        </div>
+
+        <!-- Timbro -->
+        <div>
+            <div class="flex justify-between items-center mb-1.5">
+                <span id="lblTimbroTitle" class="text-xs sm:text-sm font-bold text-zinc-400">TIMBRO (Centratura / Armoniche):</span>
+                <span id="lblTimbroVal" class="text-xs sm:text-sm font-bold text-zinc-500">--</span>
+            </div>
+            <div class="w-full h-6 bg-[#18181b] rounded-md overflow-hidden border border-zinc-700">
+                <canvas id="canvasTimbro" class="w-full h-full"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== RIGA 5: GRAFICO STORICO DELLA TENUTA ==================== -->
+    <section class="bg-[#111113] border border-zinc-800 rounded-xl p-2 h-28 sm:h-32">
+        <canvas id="canvasGrafico" class="w-full h-full"></canvas>
+    </section>
+
+    <!-- ==================== RIGA 7: AREA INFERIORE (TENUTA 4 QUARTI + METRONOMO) ==================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <!-- Pannello Tenuta in Zona Verde -->
+        <div class="bg-[#202024] border border-zinc-700/80 rounded-xl p-4 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span id="lblTimerTitolo" class="text-sm font-extrabold text-zinc-400">TENUTA IN ZONA VERDE (4 QUARTI): 0 / 4</span>
+                <label class="flex items-center gap-2 bg-[#18181b] px-2.5 py-1 rounded-lg border border-zinc-700 cursor-pointer text-xs font-bold text-sky-400">
+                    <input type="checkbox" id="chkSuonoTenuta" checked class="accent-sky-400 w-4 h-4 cursor-pointer">
+                    <span id="lblSuonoQuarti">Suono quarti</span>
+                </label>
+            </div>
+
+            <div class="grid grid-cols-4 gap-3 my-1">
+                <div id="boxTempo1" class="bg-zinc-800 text-zinc-500 font-black text-xl sm:text-2xl py-3 rounded-xl text-center border border-zinc-700 transition-colors">1/4</div>
+                <div id="boxTempo2" class="bg-zinc-800 text-zinc-500 font-black text-xl sm:text-2xl py-3 rounded-xl text-center border border-zinc-700 transition-colors">2/4</div>
+                <div id="boxTempo3" class="bg-zinc-800 text-zinc-500 font-black text-xl sm:text-2xl py-3 rounded-xl text-center border border-zinc-700 transition-colors">3/4</div>
+                <div id="boxTempo4" class="bg-zinc-800 text-zinc-500 font-black text-xl sm:text-2xl py-3 rounded-xl text-center border border-zinc-700 transition-colors">4/4</div>
+            </div>
+
+            <div id="lblIncoraggiamento" class="text-center text-sm sm:text-base font-extrabold text-emerald-400 min-h-[24px] mt-3"></div>
+        </div>
+
+        <!-- Pannello Metronomo 4/4 con Generatore Note Casuali -->
+        <div class="bg-[#202024] border-2 border-amber-600/80 rounded-xl p-4 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-sm font-extrabold text-amber-500">4/4:</span>
+                    <button id="btnMetroBpmMinus" class="w-7 h-7 bg-zinc-700 hover:bg-zinc-600 text-white font-bold rounded text-xs cursor-pointer">-5</button>
+                    <span id="lblMetroBpm" class="bg-[#18181b] text-yellow-400 font-bold text-xs sm:text-sm px-2.5 py-1 rounded">60 BPM</span>
+                    <button id="btnMetroBpmPlus" class="w-7 h-7 bg-zinc-700 hover:bg-zinc-600 text-white font-bold rounded text-xs cursor-pointer">+5</button>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <span id="lblMetroPrepTitle" class="text-xs sm:text-sm font-bold text-violet-300">Prep:</span>
+                    <button id="btnMetroPrepMinus" class="w-6 h-7 bg-zinc-700 hover:bg-zinc-600 text-white font-bold rounded text-xs cursor-pointer">-</button>
+                    <span id="lblMetroPrep" class="bg-[#18181b] text-violet-300 font-bold text-xs sm:text-sm px-2 py-1 rounded">4s</span>
+                    <button id="btnMetroPrepPlus" class="w-6 h-7 bg-zinc-700 hover:bg-zinc-600 text-white font-bold rounded text-xs cursor-pointer">+</button>
+                </div>
+
+                <button id="btnMetroStart" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-1.5 rounded-lg text-sm shadow transition cursor-pointer">
+                    Avvia
+                </button>
+            </div>
+
+            <div id="lblMetroStato" class="text-center text-xs sm:text-sm font-bold text-violet-300 my-2">
+                Pronto - Nota: Do4 (Prep 4s)
+            </div>
+
+            <div class="grid grid-cols-4 gap-2.5 mb-2">
+                <div id="metroBox1" class="bg-zinc-800 text-zinc-500 font-black text-xl py-1.5 rounded-lg text-center border border-zinc-700">1</div>
+                <div id="metroBox2" class="bg-zinc-800 text-zinc-500 font-black text-xl py-1.5 rounded-lg text-center border border-zinc-700">2</div>
+                <div id="metroBox3" class="bg-zinc-800 text-zinc-500 font-black text-xl py-1.5 rounded-lg text-center border border-zinc-700">3</div>
+                <div id="metroBox4" class="bg-zinc-800 text-zinc-500 font-black text-xl py-1.5 rounded-lg text-center border border-zinc-700">4</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 bg-[#18181b] p-2.5 rounded-xl border border-zinc-800 text-center">
+                <div>
+                    <div id="lblMetroNotaOraTitle" class="text-[11px] font-bold text-emerald-400">NOTA ATTUALE</div>
+                    <div id="lblMetroNotaOra" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-0.5">Do4</div>
+                </div>
+                <div>
+                    <div id="lblMetroNotaDopoTitle" class="text-[11px] font-bold text-sky-400">PROSSIMA (al 2)</div>
+                    <div id="lblMetroNotaDopo" class="text-2xl sm:text-3xl font-black text-yellow-400 mt-0.5">---</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER CREDITS ==================== -->
+    <footer class="bg-[#202024]/80 border border-zinc-800 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-400">
+        <div class="flex items-center gap-2">
+            <span class="text-amber-400 font-extrabold">🎺 Trumpet Lab Si♭</span>
+            <span class="hidden sm:inline text-zinc-600">•</span>
+            <span id="lblFooterSubtitle" class="text-zinc-400">Studio interattivo per tromba in Si♭</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+            <span id="lblFooterCredits" class="font-semibold text-zinc-300 bg-[#18181b] px-3 py-1 rounded-lg border border-zinc-700/80">
+                Creato da me con l'aiuto di Gemini
+            </span>
+            <a href="https://paypal.me/trumpetlab" target="_blank" rel="noopener noreferrer"
+               id="lblFooterDonate" class="font-bold text-amber-400 hover:text-amber-300 underline underline-offset-4 transition">
+                ☕ Supporta il progetto
+            </a>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALE: REPERTORIO BRANI & PENTAGRAMMA INTERATTIVO ==================== -->
+    <div id="modalSpartiti" class="fixed inset-0 z-40 hidden bg-[#0f172a] flex flex-col justify-between p-3 sm:p-5 overflow-y-auto">
+        <!-- Header Modale -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+            <div class="flex flex-wrap items-center gap-3">
+                <span id="lblSpRepertorioTitle" class="text-base sm:text-lg font-extrabold text-amber-400">Repertorio Tromba Si♭:</span>
+                <select id="comboBrani" class="bg-slate-800 border-slate-600 text-white text-sm sm:text-base font-bold py-1.5 px-3 rounded-lg cursor-pointer"></select>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="lblSpartitoStato" class="bg-slate-800 text-sky-400 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-700">Pronto</span>
+                <button id="btnChiudiSpartiti" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-1.5 rounded-lg text-sm shadow transition cursor-pointer">
+                    ✕ Chiudi
+                </button>
+            </div>
+        </div>
+
+        <!-- Area Centrale: Pentagramma + Pistoni -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 my-3 flex-1 min-h-[240px]">
+            <div class="lg:col-span-8 bg-slate-800/90 border border-slate-700 rounded-xl p-2 relative min-h-[210px]">
+                <canvas id="canvasStaff" class="w-full h-full"></canvas>
+            </div>
+            <div class="lg:col-span-4 bg-slate-800/90 border border-slate-700 rounded-xl p-2 relative min-h-[210px]">
+                <canvas id="canvasValves" class="w-full h-full"></canvas>
+            </div>
+        </div>
+
+        <!-- Griglia Note Interattive -->
+        <div class="my-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span id="lblSpHint" class="text-xs text-slate-400">Spartito interattivo: <strong class="text-slate-200">[Clic]</strong> = Inizio (Da) &nbsp;|&nbsp; <strong class="text-slate-200">[Clic Destro / Alt+Clic]</strong> = Fine (A)</span>
+                <div class="flex items-center gap-2">
+                    <button id="btnStrofa1" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold text-xs px-3 py-1.5 rounded-lg border border-slate-700 cursor-pointer">Parte 1</button>
+                    <button id="btnStrofa2" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold text-xs px-3 py-1.5 rounded-lg border border-slate-700 cursor-pointer">Parte 2</button>
+                    <button id="btnTuttoBrano" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-1.5 rounded-lg border border-slate-700 cursor-pointer">Tutto il brano</button>
+                </div>
+            </div>
+            <div id="gridNoteSpartito" class="grid grid-cols-8 sm:grid-cols-12 md:grid-cols-15 gap-1.5"></div>
+        </div>
+
+        <!-- Barra Controlli Inferiore Spartiti -->
+        <div class="bg-slate-800 border border-slate-700 rounded-xl p-3 mt-2 flex flex-wrap items-center justify-between gap-3">
+            <!-- Play / Pausa / Stop -->
+            <div class="flex items-center gap-2">
+                <button id="btnSpPlay" class="bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-extrabold px-4 py-2 rounded-lg text-sm shadow transition cursor-pointer">▶ Riproduci</button>
+                <button id="btnSpPausa" disabled class="bg-amber-500 disabled:opacity-40 hover:bg-amber-400 text-indigo-950 font-extrabold px-3.5 py-2 rounded-lg text-sm shadow transition cursor-pointer">Pausa</button>
+                <button id="btnSpStop" class="bg-rose-500 hover:bg-rose-400 text-white font-extrabold px-3.5 py-2 rounded-lg text-sm shadow transition cursor-pointer">Stop</button>
+            </div>
+
+            <!-- Muto -->
+            <label class="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-bold text-rose-400 cursor-pointer">
+                <input type="checkbox" id="chkSpMute" class="accent-rose-500 w-4 h-4 cursor-pointer">
+                <span id="lblSpMute">Muto (solo vista)</span>
+            </label>
+
+            <!-- Intervallo Da / A -->
+            <div class="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-bold">
+                <span id="lblSpFrom" class="text-sky-400">Da:</span>
+                <input type="number" id="spinSpStart" min="1" max="64" value="1" class="w-14 text-center py-0.5 bg-slate-800 border-slate-600">
+                <span id="lblSpTo" class="text-sky-400">A:</span>
+                <input type="number" id="spinSpEnd" min="1" max="64" value="1" class="w-14 text-center py-0.5 bg-slate-800 border-slate-600">
+            </div>
+
+            <!-- Ripetizioni -->
+            <div class="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-bold">
+                <span id="lblSpRep" class="text-emerald-400">Ripeti:</span>
+                <input type="number" id="spinSpRep" min="1" max="50" value="1" class="w-14 text-center py-0.5 bg-slate-800 border-slate-600">
+                <label class="flex items-center gap-1 text-slate-200 cursor-pointer">
+                    <input type="checkbox" id="chkSpLoop" class="accent-amber-400 w-4 h-4 cursor-pointer">
+                    Inf
+                </label>
+            </div>
+
+            <!-- Preparazione -->
+            <div class="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-bold">
+                <span id="lblSpPrep" class="text-amber-400">Prep:</span>
+                <input type="number" id="spinSpPrep" min="0" max="30" value="4" class="w-12 text-center py-0.5 bg-slate-800 border-slate-600">
+                <label class="flex items-center gap-1 text-slate-400 cursor-pointer">
+                    <input type="checkbox" id="chkSpPrepBpm" checked class="accent-amber-400 w-4 h-4 cursor-pointer">
+                    BPM
+                </label>
+            </div>
+
+            <!-- Slider Tempo -->
+            <div class="flex flex-col flex-1 min-w-[140px]">
+                <div class="flex justify-between text-xs font-bold text-amber-400 mb-1">
+                    <span id="lblSpTempoTitle">Tempo</span>
+                    <span id="lblSpBpm">112 BPM</span>
+                </div>
+                <input type="range" id="sliderSpTempo" min="30" max="160" value="112" class="w-full cursor-pointer">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DIZIONARIO MULTILINGUA (IT / EN) E DATI MUSICALI
+        // =========================================================================
+        let currentLang = 'it';
+
+        const I18N = {
+            it: {
+                pageTitle: "Trumpet Lab Si♭ — Intonazione, Dinamica, Timbro & Repertorio",
+                micStart: "Attiva Microfono",
+                micStop: "Disattiva Microfono",
+                micError: "Errore microfono: consenti l'accesso nel browser",
+                target: "Target:",
+                autoDetect: "Auto (Rileva nota)",
+                listenNote: "Ascolta Nota",
+                stopNote: "Ferma",
+                diapason: "Diapason:",
+                tempo: "Tempo:",
+                greenZone: "Verde:",
+                donateBtn: "Dona",
+                footerDonate: "☕ Supporta il progetto",
+                repertoireBtn: "Repertorio Brani",
+                series: "Serie",
+                exercise: "Esercizio:",
+                restart: "Riavvia",
+                scaleHint: "Seleziona una scala per allenarti passo dopo passo (avanza ogni 4 quarti)",
+                trumpetNoteHeader: "Nota Tromba (Si♭)",
+                initialStatus: "Attiva il microfono o scegli una scala in alto...",
+                listeningStatus: "In ascolto... suona una nota nella tromba",
+                airStability: "Stabilità flusso d'aria",
+                airSteady: "Suono fermo",
+                airSlightWobble: "Leggera oscillazione",
+                airUnstable: "Aria instabile",
+                optimalZoneHint: (tol) => `Zona ottimale: +/-${tol} cents dal riferimento`,
+                fingeringHeader: "Diteggiatura Pistoni",
+                playOrChooseNote: "Suona o scegli una nota",
+                openFingering: "A vuoto (0)",
+                valvesLabel: "Pistoni",
+                extract3rdSlide: "Estrai 3a pompa",
+                dynamicsTitle: "DINAMICA (Volume):",
+                timbreTitle: "TIMBRO (Centratura / Armoniche):",
+                timbreDark: "Suono scuro / velato (apri gola)",
+                timbreCentered: "Timbro centrato e ricco",
+                timbreBright: "Spinto / metallico (rilassa labbro)",
+                optimalTimbreZone: "ZONA TIMBRICA OTTIMALE",
+                holdGraphTitle: "ANDAMENTO TENUTA (Attacco -> Rilascio)",
+                holdTimerZero: "TENUTA IN ZONA VERDE (4 QUARTI): 0 / 4",
+                holdTimerProgress: (beat, sec) => `TENUTA IN ZONA VERDE: ${beat}/4 (${sec}s)`,
+                holdTimerDone: (note) => `4 QUARTI COMPLETATI SU ${note}!`,
+                quarterSound: "Suono quarti",
+                startScaleMsg: (note) => `Inizia dalla 1a nota: ${note}`,
+                nextScaleMsg: (note) => `OTTIMO! Ora suona: ${note}`,
+                scaleCompletedMsg: "SCALA COMPLETATA! Premi 'Riavvia' o scegline un'altra!",
+                dronePlaying: (note) => `RIPRODUZIONE NOTA GUIDA: ${note}`,
+                droneFreqInfo: (hz) => `Frequenza reale emessa: ${hz} Hz - Premi 'Ferma' per suonare`,
+                inOptimalRange: "NEL RANGE OTTIMALE",
+                outByCents: (cents, isFlat) => `FUORI DI ${cents} cents (${isFlat ? 'calante' : 'crescente'})`,
+                veryOutCents: (cents, isFlat) => `MOLTO ${isFlat ? 'CALANTE' : 'CRESCENTE'} (fuori di ${cents} cents)`,
+                pitchComparison: (yourHz, note, refHz, cents, diffHz) =>
+                    `Tuo suono: ${yourHz} Hz | Rif. ${note}: ${refHz} Hz | Scostamento: ${cents} c (${diffHz} Hz)`,
+                metroPrepTitle: "Prep:",
+                metroStart: "Avvia",
+                metroStop: "Ferma",
+                metroReady: (note, prep) => `Pronto - Nota: ${note} (Prep ${prep}s)`,
+                metroStopped: (prep) => `Fermo - Premi Avvia (Prep ${prep}s)`,
+                metroPrepareFor: (note, sec) => `PREPARATI PER ${note}: ${sec}s`,
+                metroPlayNext: (curr, next) => `SUONA: ${curr} -> PROSSIMA: ${next}`,
+                metroBeatPlay: (beat, curr) => `QUARTO ${beat}/4 - SUONA: ${curr}`,
+                metroCurrentNote: "NOTA ATTUALE",
+                metroNextNote: "PROSSIMA (al 2)",
+                metroDialogTitle: "Modalità Metronomo",
+                metroDialogMsg: "Vuoi DISATTIVARE lo studio principale mentre usi il metronomo?\n\n• SÌ: Mette in pausa il rilevamento/timer principale.\n• NO: Mantiene attivo anche il rilevamento e grafico principale.",
+                mainPausedMetro: "STUDIO PRINCIPALE DISATTIVATO (Metronomo in corso)",
+                dialogYes: "SÌ (Metti in pausa)",
+                dialogNo: "NO (Mantieni attivo)",
+                footerSubtitle: "Studio interattivo per tromba in Si♭",
+                footerCredits: "Creato da me con l'aiuto di Gemini",
+                // Repertorio
+                spDialogTitle: "Repertorio Brani",
+                spDialogMsg: "Vuoi mettere in pausa l'accordatore principale mentre studi gli spartiti?\n\n• SÌ: Disattiva microfono e rilevamento principale fino alla chiusura.\n• NO: Mantiene attivo anche il rilevamento principale.",
+                spTitle: "Repertorio Tromba Si♭:",
+                spReady: "Pronto",
+                spClose: "✕ Chiudi",
+                spHintHtml: 'Spartito interattivo: <strong class="text-slate-200">[Clic]</strong> = Inizio (Da) &nbsp;|&nbsp; <strong class="text-slate-200">[Clic Destro / Alt+Clic]</strong> = Fine (A)',
+                spPart1: "Parte 1",
+                spPart2: "Parte 2",
+                spWholeSong: "Tutto il brano",
+                spPlay: "▶ Riproduci",
+                spPause: "Pausa",
+                spResume: "Riprendi",
+                spPauseAtEnd: "Pausa a fine nota...",
+                spPaused: "In pausa",
+                spPlaying: "In riproduzione...",
+                spStop: "Stop",
+                spMute: "Muto (solo vista)",
+                spFrom: "Da:",
+                spTo: "A:",
+                spRepeat: "Ripeti:",
+                spPrep: "Prep:",
+                spTempoTitle: "Tempo",
+                spSelection: (s, e) => `Selezione: Note ${s} -> ${e}`,
+                spStoppedAt: (s, e) => `Fermato (Selezione ${s}->${e})`,
+                spCompleted: (g) => `Completato (${g}x)`,
+                spPrepCountdown: (rem, isBeats) => `Preparazione: ${rem} ${isBeats ? 'battiti' : 's'}...`,
+                spLoopStatus: (g, tot, s, e) => `Giro ${g}/${tot} (Note ${s}->${e})`,
+                spCanvasHeader: (song, s, e) => `PENTAGRAMMA SCORREVOLE - ${song} (NOTE ${s} -> ${e})`,
+                spRestLabel: "Pausa",
+                spRestFooter: (idx) => `PAUSA (#${idx}) — Respira e preparati alla nota successiva`,
+                spActiveNoteFooter: (note, idx, s, e, hz) => `Nota attiva: ${note} (#${idx})   |   Selezione: ${s}->${e}   |   ${hz} Hz`,
+                spPrepareBanner: "PREPARATI CON LA TROMBA",
+                spValvesLabel: "PISTONI TROMBA",
+                spValveDown: "GIÙ",
+                spValveUp: "SU",
+                spFingeringLabel: (str) => `Diteggiatura: ${str}`,
+                encouragements: [
+                    "OTTIMO CENTRO! Suono solido e intonato!",
+                    "GRANDE SOSTEGNO! 4 quarti perfetti!",
+                    "INTONAZIONE IMPECCABILE! Continua così!",
+                    "BELLISSIMA TENUTA! Fiato ben appoggiato!",
+                    "CENTRO PERFETTO! Ottimo controllo sull'imboccatura!",
+                    "SUONO DA MAESTRO! Serie completata con precisione!"
+                ],
+                scales: {
+                    "Libero (Nota singola)": "Libero (Nota singola)",
+                    "1. Primi Passi (Do4 - Sol4)": "1. Primi Passi (Do4 - Sol4)",
+                    "2. Scala Do Maggiore": "2. Scala Do Maggiore",
+                    "3. Scala Fa Maggiore (Sib)": "3. Scala Fa Maggiore (Sib)",
+                    "4. Scala Sol Maggiore (Fa#)": "4. Scala Sol Maggiore (Fa#)",
+                    "5. Armonici a Vuoto (Flessibilita)": "5. Armonici a Vuoto (Flessibilità)",
+                    "6. Arpeggio Do Maggiore": "6. Arpeggio Do Maggiore"
+                },
+                songs: {
+                    "1. Inno alla Gioia (Beethoven)": "1. Inno alla Gioia (Beethoven)",
+                    "2. When the Saints Go Marching In": "2. When the Saints Go Marching In",
+                    "3. Aura Lee (Melodia Tradizionale)": "3. Aura Lee (Melodia Tradizionale)",
+                    "4. Frère Jacques (Canone)": "4. Frère Jacques (Canone)",
+                    "5. Inno di Mameli (Tema Principale)": "5. Inno di Mameli (Tema Principale)",
+                    "6. Twinkle Twinkle Little Star": "6. Twinkle Twinkle Little Star"
+                }
+            },
+            en: {
+                pageTitle: "Trumpet Lab B♭ — Intonation, Dynamics, Timbre & Repertoire",
+                micStart: "Enable Microphone",
+                micStop: "Disable Microphone",
+                micError: "Microphone error: please allow browser access",
+                target: "Target:",
+                autoDetect: "Auto (Detect note)",
+                listenNote: "Play Reference",
+                stopNote: "Stop",
+                diapason: "Concert A:",
+                tempo: "Tempo:",
+                greenZone: "Green:",
+                donateBtn: "Donate",
+                footerDonate: "☕ Support the project",
+                repertoireBtn: "Sheet Repertoire",
+                series: "Streak",
+                exercise: "Exercise:",
+                restart: "Restart",
+                scaleHint: "Select a scale to practice step-by-step (advances every 4 beats)",
+                trumpetNoteHeader: "Trumpet Note (B♭)",
+                initialStatus: "Enable microphone or choose a scale above...",
+                listeningStatus: "Listening... play a note on your trumpet",
+                airStability: "Airflow stability",
+                airSteady: "Steady tone",
+                airSlightWobble: "Slight wobble",
+                airUnstable: "Unsteady air",
+                optimalZoneHint: (tol) => `Optimal zone: +/-${tol} cents from reference`,
+                fingeringHeader: "Valve Fingering",
+                playOrChooseNote: "Play or choose a note",
+                openFingering: "Open (0)",
+                valvesLabel: "Valves",
+                extract3rdSlide: "Kick 3rd slide",
+                dynamicsTitle: "DYNAMICS (Volume):",
+                timbreTitle: "TIMBRE (Centering / Harmonics):",
+                timbreDark: "Dark / veiled tone (open throat)",
+                timbreCentered: "Centered & rich timbre",
+                timbreBright: "Pinched / bright (relax embouchure)",
+                optimalTimbreZone: "OPTIMAL TIMBRE ZONE",
+                holdGraphTitle: "SUSTAIN GRAPH (Attack -> Release)",
+                holdTimerZero: "GREEN ZONE SUSTAIN (4 BEATS): 0 / 4",
+                holdTimerProgress: (beat, sec) => `GREEN ZONE SUSTAIN: ${beat}/4 (${sec}s)`,
+                holdTimerDone: (note) => `4 BEATS COMPLETED ON ${note}!`,
+                quarterSound: "Beat click",
+                startScaleMsg: (note) => `Start on 1st note: ${note}`,
+                nextScaleMsg: (note) => `GREAT! Now play: ${note}`,
+                scaleCompletedMsg: "SCALE COMPLETED! Press 'Restart' or pick another!",
+                dronePlaying: (note) => `PLAYING GUIDE NOTE: ${note}`,
+                droneFreqInfo: (hz) => `Concert pitch frequency: ${hz} Hz - Press 'Stop' to play`,
+                inOptimalRange: "IN OPTIMAL RANGE",
+                outByCents: (cents, isFlat) => `OFF BY ${cents} cents (${isFlat ? 'flat' : 'sharp'})`,
+                veryOutCents: (cents, isFlat) => `VERY ${isFlat ? 'FLAT' : 'SHARP'} (off by ${cents} cents)`,
+                pitchComparison: (yourHz, note, refHz, cents, diffHz) =>
+                    `Your pitch: ${yourHz} Hz | Ref. ${note}: ${refHz} Hz | Deviation: ${cents} c (${diffHz} Hz)`,
+                metroPrepTitle: "Prep:",
+                metroStart: "Start",
+                metroStop: "Stop",
+                metroReady: (note, prep) => `Ready - Note: ${note} (Prep ${prep}s)`,
+                metroStopped: (prep) => `Stopped - Press Start (Prep ${prep}s)`,
+                metroPrepareFor: (note, sec) => `GET READY FOR ${note}: ${sec}s`,
+                metroPlayNext: (curr, next) => `PLAY: ${curr} -> NEXT: ${next}`,
+                metroBeatPlay: (beat, curr) => `BEAT ${beat}/4 - PLAY: ${curr}`,
+                metroCurrentNote: "CURRENT NOTE",
+                metroNextNote: "NEXT (on beat 2)",
+                metroDialogTitle: "Metronome Mode",
+                metroDialogMsg: "Do you want to PAUSE the main tuner while using the metronome?\n\n• YES: Pauses main pitch detection and sustain timer.\n• NO: Keeps main detection and sustain graph active.",
+                mainPausedMetro: "MAIN TUNER PAUSED (Metronome running)",
+                dialogYes: "YES (Pause main)",
+                dialogNo: "NO (Keep active)",
+                footerSubtitle: "Interactive practice studio for B♭ trumpet",
+                footerCredits: "Created by me with the help of Gemini",
+                // Repertorio
+                spDialogTitle: "Sheet Repertoire",
+                spDialogMsg: "Do you want to pause the main tuner while practicing sheet music?\n\n• YES: Pauses microphone and main detection until closed.\n• NO: Keeps main detection active.",
+                spTitle: "B♭ Trumpet Repertoire:",
+                spReady: "Ready",
+                spClose: "✕ Close",
+                spHintHtml: 'Interactive score: <strong class="text-slate-200">[Click]</strong> = Start (From) &nbsp;|&nbsp; <strong class="text-slate-200">[Right Click / Alt+Click]</strong> = End (To)',
+                spPart1: "Part 1",
+                spPart2: "Part 2",
+                spWholeSong: "Full Song",
+                spPlay: "▶ Play",
+                spPause: "Pause",
+                spResume: "Resume",
+                spPauseAtEnd: "Pausing after note...",
+                spPaused: "Paused",
+                spPlaying: "Playing...",
+                spStop: "Stop",
+                spMute: "Mute (visual only)",
+                spFrom: "From:",
+                spTo: "To:",
+                spRepeat: "Repeat:",
+                spPrep: "Prep:",
+                spTempoTitle: "Tempo",
+                spSelection: (s, e) => `Selection: Notes ${s} -> ${e}`,
+                spStoppedAt: (s, e) => `Stopped (Selection ${s}->${e})`,
+                spCompleted: (g) => `Completed (${g}x)`,
+                spPrepCountdown: (rem, isBeats) => `Get ready: ${rem} ${isBeats ? 'beats' : 's'}...`,
+                spLoopStatus: (g, tot, s, e) => `Loop ${g}/${tot} (Notes ${s}->${e})`,
+                spCanvasHeader: (song, s, e) => `SCROLLING STAFF - ${song} (NOTES ${s} -> ${e})`,
+                spRestLabel: "Rest",
+                spRestFooter: (idx) => `REST (#${idx}) — Breathe and prepare for next note`,
+                spActiveNoteFooter: (note, idx, s, e, hz) => `Active note: ${note} (#${idx})   |   Selection: ${s}->${e}   |   ${hz} Hz`,
+                spPrepareBanner: "GET READY WITH YOUR TRUMPET",
+                spValvesLabel: "TRUMPET VALVES",
+                spValveDown: "DOWN",
+                spValveUp: "UP",
+                spFingeringLabel: (str) => `Fingering: ${str}`,
+                encouragements: [
+                    "GREAT CENTER! Solid, in-tune sound!",
+                    "AWESOME SUPPORT! 4 steady beats!",
+                    "SPOT-ON INTONATION! Keep it up!",
+                    "BEAUTIFUL SUSTAIN! Well-supported airflow!",
+                    "PERFECT CENTER! Great embouchure control!",
+                    "PRO TONE! Streak completed with precision!"
+                ],
+                scales: {
+                    "Libero (Nota singola)": "Free Mode (Single note)",
+                    "1. Primi Passi (Do4 - Sol4)": "1. First Steps (C4 - G4)",
+                    "2. Scala Do Maggiore": "2. C Major Scale",
+                    "3. Scala Fa Maggiore (Sib)": "3. F Major Scale (Bb)",
+                    "4. Scala Sol Maggiore (Fa#)": "4. G Major Scale (F#)",
+                    "5. Armonici a Vuoto (Flessibilita)": "5. Open Harmonics (Lip Slurs)",
+                    "6. Arpeggio Do Maggiore": "6. C Major Arpeggio"
+                },
+                songs: {
+                    "1. Inno alla Gioia (Beethoven)": "1. Ode to Joy (Beethoven)",
+                    "2. When the Saints Go Marching In": "2. When the Saints Go Marching In",
+                    "3. Aura Lee (Melodia Tradizionale)": "3. Aura Lee (Traditional Melody)",
+                    "4. Frère Jacques (Canone)": "4. Frère Jacques (Canon)",
+                    "5. Inno di Mameli (Tema Principale)": "5. Italian National Anthem (Main Theme)",
+                    "6. Twinkle Twinkle Little Star": "6. Twinkle Twinkle Little Star"
+                }
+            }
+        };
+
+        // =========================================================================
+        // 2. TABELLA NOTE TROMBA IN SI♭ (SUONO SCRITTO vs REALE -2 SEMITONI)
+        // =========================================================================
+        // midiWritten: nota scritta per tromba in Si♭ (es. Do4 = 60 scritto -> Sib3 = 58 reale)
+        const TRUMPET_NOTES = [
+            { id: "Fa#3", en: "F#3", midiWritten: 54, valves: [1, 2, 3], slide3: true,  staffStep: -4 },
+            { id: "Sol3", en: "G3",  midiWritten: 55, valves: [1, 3],    slide3: true,  staffStep: -3 },
+            { id: "Lab3", en: "Ab3", midiWritten: 56, valves: [2, 3],    slide3: false, staffStep: -2 },
+            { id: "La3",  en: "A3",  midiWritten: 57, valves: [1, 2],    slide3: false, staffStep: -2 },
+            { id: "Sib3", en: "Bb3", midiWritten: 58, valves: [1],       slide3: false, staffStep: -1 },
+            { id: "Si3",  en: "B3",  midiWritten: 59, valves: [2],       slide3: false, staffStep: -1 },
+            { id: "Do4",  en: "C4",  midiWritten: 60, valves: [],        slide3: false, staffStep: 0  }, // Taglio addizionale sotto il rigo
+            { id: "Do#4", en: "C#4", midiWritten: 61, valves: [1, 2, 3], slide3: true,  staffStep: 0  },
+            { id: "Re4",  en: "D4",  midiWritten: 62, valves: [1, 3],    slide3: true,  staffStep: 1  },
+            { id: "Mib4", en: "Eb4", midiWritten: 63, valves: [2, 3],    slide3: false, staffStep: 2  },
+            { id: "Mi4",  en: "E4",  midiWritten: 64, valves: [1, 2],    slide3: false, staffStep: 2  }, // 1a linea (Mi4)
+            { id: "Fa4",  en: "F4",  midiWritten: 65, valves: [1],       slide3: false, staffStep: 3  }, // 1o spazio
+            { id: "Fa#4", en: "F#4", midiWritten: 66, valves: [2],       slide3: false, staffStep: 3  },
+            { id: "Sol4", en: "G4",  midiWritten: 67, valves: [],        slide3: false, staffStep: 4  }, // 2a linea
+            { id: "Lab4", en: "Ab4", midiWritten: 68, valves: [2, 3],    slide3: false, staffStep: 5  },
+            { id: "La4",  en: "A4",  midiWritten: 69, valves: [1, 2],    slide3: false, staffStep: 5  }, // 2o spazio
+            { id: "Sib4", en: "Bb4", midiWritten: 70, valves: [1],       slide3: false, staffStep: 6  },
+            { id: "Si4",  en: "B4",  midiWritten: 71, valves: [2],       slide3: false, staffStep: 6  }, // 3a linea
+            { id: "Do5",  en: "C5",  midiWritten: 72, valves: [],        slide3: false, staffStep: 7  }, // 3o spazio
+            { id: "Do#5", en: "C#5", midiWritten: 73, valves: [1, 2],    slide3: false, staffStep: 7  },
+            { id: "Re5",  en: "D5",  midiWritten: 74, valves: [1],       slide3: false, staffStep: 8  }, // 4a linea
+            { id: "Mib5", en: "Eb5", midiWritten: 75, valves: [2],       slide3: false, staffStep: 9  },
+            { id: "Mi5",  en: "E5",  midiWritten: 76, valves: [],        slide3: false, staffStep: 9  }, // 4o spazio
+            { id: "Fa5",  en: "F5",  midiWritten: 77, valves: [1],       slide3: false, staffStep: 10 }, // 5a linea
+            { id: "Fa#5", en: "F#5", midiWritten: 78, valves: [2],       slide3: false, staffStep: 10 },
+            { id: "Sol5", en: "G5",  midiWritten: 79, valves: [],        slide3: false, staffStep: 11 },
+            { id: "La5",  en: "A5",  midiWritten: 81, valves: [1, 2],    slide3: false, staffStep: 12 },
+            { id: "Sib5", en: "Bb5", midiWritten: 82, valves: [1],       slide3: false, staffStep: 13 },
+            { id: "Do6",  en: "C6",  midiWritten: 84, valves: [],        slide3: false, staffStep: 14 }
+        ];
+
+        const NOTE_MAP = {};
+        TRUMPET_NOTES.forEach(n => { NOTE_MAP[n.id] = n; });
+
+        function formatNoteName(noteId) {
+            if (!noteId || noteId === "REST") return noteId;
+            const n = NOTE_MAP[noteId];
+            if (!n) return noteId;
+            return currentLang === 'en' ? n.en : n.id;
+        }
+
+        // Frequenza reale (concert pitch) di una nota scritta per tromba in Si♭
+        function getConcertFreq(midiWritten, diapason = 440) {
+            const concertMidi = midiWritten - 2; // Tromba in Si♭ suona un tono sotto
+            return diapason * Math.pow(2, (concertMidi - 69) / 12);
+        }
+
+        // Scale ed esercizi guidati
+        const SCALES_DATA = {
+            "Libero (Nota singola)": [],
+            "1. Primi Passi (Do4 - Sol4)": ["Do4", "Re4", "Mi4", "Fa4", "Sol4", "Fa4", "Mi4", "Re4", "Do4"],
+            "2. Scala Do Maggiore": ["Do4", "Re4", "Mi4", "Fa4", "Sol4", "La4", "Si4", "Do5", "Si4", "La4", "Sol4", "Fa4", "Mi4", "Re4", "Do4"],
+            "3. Scala Fa Maggiore (Sib)": ["Fa4", "Sol4", "La4", "Sib4", "Do5", "Re5", "Mi5", "Fa5", "Mi5", "Re5", "Do5", "Sib4", "La4", "Sol4", "Fa4"],
+            "4. Scala Sol Maggiore (Fa#)": ["Sol3", "La3", "Si3", "Do4", "Re4", "Mi4", "Fa#4", "Sol4", "Fa#4", "Mi4", "Re4", "Do4", "Si3", "La3", "Sol3"],
+            "5. Armonici a Vuoto (Flessibilita)": ["Do4", "Sol4", "Do4", "Sol4", "Do5", "Sol4", "Do5", "Mi5", "Do5", "Sol4", "Do4"],
+            "6. Arpeggio Do Maggiore": ["Do4", "Mi4", "Sol4", "Do5", "Mi5", "Do5", "Sol4", "Mi4", "Do4"]
+        };
+
+        // Repertorio brani per tromba in Si♭ (d = durata in quarti)
+        const SONGS_DATA = {
+            "1. Inno alla Gioia (Beethoven)": {
+                defaultBpm: 112,
+                part2Start: 16,
+                notes: [
+                    { note: "Mi4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Sol4", d: 1 },
+                    { note: "Sol4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Re4", d: 1 },
+                    { note: "Do4", d: 1 }, { note: "Do4", d: 1 }, { note: "Re4", d: 1 }, { note: "Mi4", d: 1 },
+                    { note: "Mi4", d: 1.5 }, { note: "Re4", d: 0.5 }, { note: "Re4", d: 2 },
+                    { note: "Mi4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Sol4", d: 1 },
+                    { note: "Sol4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Re4", d: 1 },
+                    { note: "Do4", d: 1 }, { note: "Do4", d: 1 }, { note: "Re4", d: 1 }, { note: "Mi4", d: 1 },
+                    { note: "Re4", d: 1.5 }, { note: "Do4", d: 0.5 }, { note: "Do4", d: 2 }
+                ]
+            },
+            "2. When the Saints Go Marching In": {
+                defaultBpm: 120,
+                part2Start: 12,
+                notes: [
+                    { note: "Do4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Sol4", d: 3 },
+                    { note: "Do4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Sol4", d: 3 },
+                    { note: "Do4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Sol4", d: 2 },
+                    { note: "Mi4", d: 2 }, { note: "Do4", d: 2 }, { note: "Mi4", d: 2 }, { note: "Re4", d: 3 },
+                    { note: "REST", d: 1 }, { note: "Mi4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Re4", d: 1 },
+                    { note: "Do4", d: 3 }, { note: "Do4", d: 1 }, { note: "Mi4", d: 2 }, { note: "Sol4", d: 2 },
+                    { note: "Sol4", d: 1 }, { note: "Fa4", d: 3 }, { note: "Mi4", d: 1 }, { note: "Fa4", d: 1 },
+                    { note: "Sol4", d: 2 }, { note: "Mi4", d: 2 }, { note: "Do4", d: 2 }, { note: "Re4", d: 2 }, { note: "Do4", d: 4 }
+                ]
+            },
+            "3. Aura Lee (Melodia Tradizionale)": {
+                defaultBpm: 88,
+                part2Start: 14,
+                notes: [
+                    { note: "Do4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Fa4", d: 1 },
+                    { note: "Sol4", d: 1 }, { note: "Re4", d: 1 }, { note: "Sol4", d: 2 },
+                    { note: "Fa4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Re4", d: 1 }, { note: "Mi4", d: 1 },
+                    { note: "Fa4", d: 4 },
+                    { note: "Do4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Fa4", d: 1 },
+                    { note: "Sol4", d: 1 }, { note: "Re4", d: 1 }, { note: "Sol4", d: 2 },
+                    { note: "Fa4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Re4", d: 1 }, { note: "Mi4", d: 1 },
+                    { note: "Fa4", d: 4 }
+                ]
+            },
+            "4. Frère Jacques (Canone)": {
+                defaultBpm: 104,
+                part2Start: 16,
+                notes: [
+                    { note: "Do4", d: 1 }, { note: "Re4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Do4", d: 1 },
+                    { note: "Do4", d: 1 }, { note: "Re4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Do4", d: 1 },
+                    { note: "Mi4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Sol4", d: 2 },
+                    { note: "Mi4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Sol4", d: 2 },
+                    { note: "Sol4", d: 0.5 }, { note: "La4", d: 0.5 }, { note: "Sol4", d: 0.5 }, { note: "Fa4", d: 0.5 }, { note: "Mi4", d: 1 }, { note: "Do4", d: 1 },
+                    { note: "Sol4", d: 0.5 }, { note: "La4", d: 0.5 }, { note: "Sol4", d: 0.5 }, { note: "Fa4", d: 0.5 }, { note: "Mi4", d: 1 }, { note: "Do4", d: 1 },
+                    { note: "Do4", d: 1 }, { note: "Sol3", d: 1 }, { note: "Do4", d: 2 },
+                    { note: "Do4", d: 1 }, { note: "Sol3", d: 1 }, { note: "Do4", d: 2 }
+                ]
+            },
+            "5. Inno di Mameli (Tema Principale)": {
+                defaultBpm: 118,
+                part2Start: 14,
+                notes: [
+                    { note: "Sol4", d: 1 }, { note: "Do5", d: 1.5 }, { note: "Si4", d: 0.5 }, { note: "La4", d: 0.5 }, { note: "Sol4", d: 0.5 },
+                    { note: "Do5", d: 2 }, { note: "REST", d: 0.5 }, { note: "Sol4", d: 0.5 }, { note: "La4", d: 0.5 }, { note: "Si4", d: 0.5 },
+                    { note: "Do5", d: 1 }, { note: "Re5", d: 1 }, { note: "Mi5", d: 2 },
+                    { note: "Re5", d: 1 }, { note: "Do5", d: 1 }, { note: "Si4", d: 1 }, { note: "La4", d: 1 },
+                    { note: "Sol4", d: 2 }, { note: "Mi5", d: 1.5 }, { note: "Re5", d: 0.5 },
+                    { note: "Do5", d: 1.5 }, { note: "Si4", d: 0.5 }, { note: "La4", d: 1 }, { note: "Sol4", d: 1 },
+                    { note: "Do5", d: 3 }
+                ]
+            },
+            "6. Twinkle Twinkle Little Star": {
+                defaultBpm: 100,
+                part2Start: 14,
+                notes: [
+                    { note: "Do4", d: 1 }, { note: "Do4", d: 1 }, { note: "Sol4", d: 1 }, { note: "Sol4", d: 1 },
+                    { note: "La4", d: 1 }, { note: "La4", d: 1 }, { note: "Sol4", d: 2 },
+                    { note: "Fa4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Mi4", d: 1 },
+                    { note: "Re4", d: 1 }, { note: "Re4", d: 1 }, { note: "Do4", d: 2 },
+                    { note: "Sol4", d: 1 }, { note: "Sol4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Fa4", d: 1 },
+                    { note: "Mi4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Re4", d: 2 },
+                    { note: "Sol4", d: 1 }, { note: "Sol4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Fa4", d: 1 },
+                    { note: "Mi4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Re4", d: 2 },
+                    { note: "Do4", d: 1 }, { note: "Do4", d: 1 }, { note: "Sol4", d: 1 }, { note: "Sol4", d: 1 },
+                    { note: "La4", d: 1 }, { note: "La4", d: 1 }, { note: "Sol4", d: 2 },
+                    { note: "Fa4", d: 1 }, { note: "Fa4", d: 1 }, { note: "Mi4", d: 1 }, { note: "Mi4", d: 1 },
+                    { note: "Re4", d: 1 }, { note: "Re4", d: 1 }, { note: "Do4", d: 2 }
+                ]
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO GLOBALE APPLICAZIONE
+        // =========================================================================
+        const state = {
+            audioCtx: null,
+            micStream: null,
+            analyser: null,
+            micActive: false,
+            mainPaused: false,
+            diapason: 440,
+            bpm: 60,
+            toleranceCents: 10,
+            targetNoteId: "AUTO",
+            currentScaleKey: "Libero (Nota singola)",
+            scaleIndex: 0,
+            streakCount: 0,
+
+            // Rilevamento live
+            detectedNote: null,
+            detectedCents: 0,
+            detectedHz: 0,
+            rmsLevel: 0,
+            timbreScore: 0.5, // 0 = scuro, 0.5 = centrato, 1 = brillante
+            centsHistory: [], // ultimi 140 campioni per il grafico storico
+            stabilityHistory: [],
+
+            // Timer tenuta 4 quarti
+            holdStartTime: null,
+            lastHoldBeat: 0,
+            holdCompletedForCurrentNote: false,
+
+            // Drone audio
+            droneActive: false,
+            droneOsc1: null,
+            droneOsc2: null,
+            droneGain: null,
+
+            // Metronomo 4/4 con note casuali
+            metroRunning: false,
+            metroBpm: 60,
+            metroPrepSec: 4,
+            metroPrepRemaining: 0,
+            metroBeat: 0,
+            metroCurrNote: "Do4",
+            metroNextNote: "---",
+            metroTimerId: null,
+
+            // Repertorio spartiti
+            spSongKey: "1. Inno alla Gioia (Beethoven)",
+            spPlaying: false,
+            spPaused: false,
+            spPausePending: false,
+            spStartIdx: 0, // 0-based
+            spEndIdx: 31,  // 0-based inclusive
+            spCurrentIdx: 0,
+            spRepTarget: 1,
+            spRepCurrent: 1,
+            spLoopInf: false,
+            spPrepVal: 4,
+            spPrepBpm: true,
+            spBpm: 112,
+            spTimeoutId: null,
+            spPrepIntervalId: null,
+            spSynthNodes: null
+        };
+
+        // =========================================================================
+        // 4. RIFERIMENTI DOM
+        // =========================================================================
+        const dom = {
+            btnMic: document.getElementById('btnMic'),
+            btnMicText: document.getElementById('btnMicText'),
+            micDot: document.getElementById('micDot'),
+            comboNota: document.getElementById('comboNota'),
+            btnDrone: document.getElementById('btnDrone'),
+            comboDiapason: document.getElementById('comboDiapason'),
+            comboBpm: document.getElementById('comboBpm'),
+            btnTolMinus: document.getElementById('btnTolMinus'),
+            btnTolPlus: document.getElementById('btnTolPlus'),
+            lblValoreTol: document.getElementById('lblValoreTol'),
+            btnLangIt: document.getElementById('btnLangIt'),
+            btnLangEn: document.getElementById('btnLangEn'),
+            btnSpartiti: document.getElementById('btnSpartiti'),
+            lblContatore: document.getElementById('lblContatore'),
+
+            comboEsercizi: document.getElementById('comboEsercizi'),
+            btnRiavviaScala: document.getElementById('btnRiavviaScala'),
+            frameSequenzaNote: document.getElementById('frameSequenzaNote'),
+
+            lblNota: document.getElementById('lblNota'),
+            lblStato: document.getElementById('lblStato'),
+            lblStabilita: document.getElementById('lblStabilita'),
+            lblConfronto: document.getElementById('lblConfronto'),
+            canvasBarra: document.getElementById('canvasBarra'),
+
+            pistone1: document.getElementById('pistone1'),
+            pistone2: document.getElementById('pistone2'),
+            pistone3: document.getElementById('pistone3'),
+            lblInfoPistoni: document.getElementById('lblInfoPistoni'),
+
+            lblDinamicaVal: document.getElementById('lblDinamicaVal'),
+            canvasDinamica: document.getElementById('canvasDinamica'),
+            lblTimbroVal: document.getElementById('lblTimbroVal'),
+            canvasTimbro: document.getElementById('canvasTimbro'),
+            canvasGrafico: document.getElementById('canvasGrafico'),
+
+            lblTimerTitolo: document.getElementById('lblTimerTitolo'),
+            chkSuonoTenuta: document.getElementById('chkSuonoTenuta'),
+            boxTempo1: document.getElementById('boxTempo1'),
+            boxTempo2: document.getElementById('boxTempo2'),
+            boxTempo3: document.getElementById('boxTempo3'),
+            boxTempo4: document.getElementById('boxTempo4'),
+            lblIncoraggiamento: document.getElementById('lblIncoraggiamento'),
+
+            btnMetroBpmMinus: document.getElementById('btnMetroBpmMinus'),
+            btnMetroBpmPlus: document.getElementById('btnMetroBpmPlus'),
+            lblMetroBpm: document.getElementById('lblMetroBpm'),
+            btnMetroPrepMinus: document.getElementById('btnMetroPrepMinus'),
+            btnMetroPrepPlus: document.getElementById('btnMetroPrepPlus'),
+            lblMetroPrep: document.getElementById('lblMetroPrep'),
+            btnMetroStart: document.getElementById('btnMetroStart'),
+            lblMetroStato: document.getElementById('lblMetroStato'),
+            metroBox1: document.getElementById('metroBox1'),
+            metroBox2: document.getElementById('metroBox2'),
+            metroBox3: document.getElementById('metroBox3'),
+            metroBox4: document.getElementById('metroBox4'),
+            lblMetroNotaOra: document.getElementById('lblMetroNotaOra'),
+            lblMetroNotaDopo: document.getElementById('lblMetroNotaDopo'),
+
+            // Modale Dialogo
+            customDialog: document.getElementById('customDialog'),
+            dialogTitle: document.getElementById('dialogTitle'),
+            dialogMessage: document.getElementById('dialogMessage'),
+            dialogButtons: document.getElementById('dialogButtons'),
+
+            // Modale Repertorio
+            modalSpartiti: document.getElementById('modalSpartiti'),
+            comboBrani: document.getElementById('comboBrani'),
+            lblSpartitoStato: document.getElementById('lblSpartitoStato'),
+            btnChiudiSpartiti: document.getElementById('btnChiudiSpartiti'),
+            canvasStaff: document.getElementById('canvasStaff'),
+            canvasValves: document.getElementById('canvasValves'),
+            gridNoteSpartito: document.getElementById('gridNoteSpartito'),
+            btnStrofa1: document.getElementById('btnStrofa1'),
+            btnStrofa2: document.getElementById('btnStrofa2'),
+            btnTuttoBrano: document.getElementById('btnTuttoBrano'),
+            btnSpPlay: document.getElementById('btnSpPlay'),
+            btnSpPausa: document.getElementById('btnSpPausa'),
+            btnSpStop: document.getElementById('btnSpStop'),
+            chkSpMute: document.getElementById('chkSpMute'),
+            spinSpStart: document.getElementById('spinSpStart'),
+            spinSpEnd: document.getElementById('spinSpEnd'),
+            spinSpRep: document.getElementById('spinSpRep'),
+            chkSpLoop: document.getElementById('chkSpLoop'),
+            spinSpPrep: document.getElementById('spinSpPrep'),
+            chkSpPrepBpm: document.getElementById('chkSpPrepBpm'),
+            sliderSpTempo: document.getElementById('sliderSpTempo'),
+            lblSpBpm: document.getElementById('lblSpBpm')
+        };
+
+        // =========================================================================
+        // 5. SISTEMA DIALOGO PERSONALIZZATO (NO ALERT / CONFIRM)
+        // =========================================================================
+        function showCustomDialog(title, message, buttons) {
+            dom.dialogTitle.textContent = title;
+            dom.dialogMessage.textContent = message;
+            dom.dialogButtons.innerHTML = '';
+
+            buttons.forEach(btn => {
+                const b = document.createElement('button');
+                b.textContent = btn.label;
+                b.className = btn.primary
+                    ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold px-4 py-2 rounded-lg text-sm transition cursor-pointer'
+                    : 'bg-zinc-700 hover:bg-zinc-600 text-zinc-200 font-bold px-4 py-2 rounded-lg text-sm transition cursor-pointer';
+                b.onclick = () => {
+                    dom.customDialog.classList.add('hidden');
+                    dom.customDialog.classList.remove('flex');
+                    if (btn.onClick) btn.onClick();
+                };
+                dom.dialogButtons.appendChild(b);
+            });
+
+            dom.customDialog.classList.remove('hidden');
+            dom.customDialog.classList.add('flex');
+        }
+
+        // =========================================================================
+        // 6. INIZIALIZZAZIONE AUDIO CONTEXT E SINTESI SUONI
+        // =========================================================================
+        function ensureAudioContext() {
+            if (!state.audioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                state.audioCtx = new AudioCtx();
+            }
+            if (state.audioCtx.state === 'suspended') {
+                state.audioCtx.resume();
+            }
+            return state.audioCtx;
+        }
+
+        // Suono click metronomo / quarto tenuta
+        function playClickSound(accent = false, pitchHz = 880) {
+            try {
+                const ctx = ensureAudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(accent ? pitchHz * 1.35 : pitchHz, ctx.currentTime);
+                gain.gain.setValueAtTime(accent ? 0.22 : 0.12, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.065);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.07);
+            } catch (e) {
+                // Ignora errori audio prima dell'interazione utente
+            }
+        }
+
+        // Drone / Nota guida timbro ottone
+        function toggleDrone() {
+            const t = I18N[currentLang];
+            if (state.droneActive) {
+                stopDrone();
+                return;
+            }
+            const ctx = ensureAudioContext();
+            let targetObj = NOTE_MAP[state.targetNoteId];
+            if (!targetObj) {
+                targetObj = NOTE_MAP["Do4"];
+                dom.comboNota.value = "Do4";
+                state.targetNoteId = "Do4";
+            }
+
+            const freq = getConcertFreq(targetObj.midiWritten, state.diapason);
+            const now = ctx.currentTime;
+
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+
+            osc1.type = 'sawtooth';
+            osc1.frequency.setValueAtTime(freq, now);
+
+            osc2.type = 'triangle';
+            osc2.frequency.setValueAtTime(freq, now);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(freq * 4.5, now);
+            filter.Q.setValueAtTime(2.0, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.16, now + 0.08);
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc1.start(now);
+            osc2.start(now);
+
+            state.droneOsc1 = osc1;
+            state.droneOsc2 = osc2;
+            state.droneGain = gain;
+            state.droneActive = true;
+
+            dom.btnDrone.textContent = t.stopNote;
+            dom.btnDrone.classList.remove('bg-blue-600', 'hover:bg-blue-500');
+            dom.btnDrone.classList.add('bg-rose-600', 'hover:bg-rose-500');
+
+            updateValvesUI(targetObj);
+            dom.lblNota.textContent = formatNoteName(targetObj.id);
+            dom.lblNota.className = "text-7xl sm:text-8xl font-black tracking-tight text-sky-400 leading-none my-1";
+            dom.lblStato.textContent = t.dronePlaying(formatNoteName(targetObj.id));
+            dom.lblStato.className = "text-base sm:text-lg font-extrabold text-sky-400";
+            dom.lblConfronto.textContent = t.droneFreqInfo(freq.toFixed(1));
+        }
+
+        function stopDrone() {
+            const t = I18N[currentLang];
+            if (state.droneOsc1) {
+                try {
+                    state.droneOsc1.stop();
+                    state.droneOsc2.stop();
+                } catch (e) {}
+            }
+            state.droneOsc1 = null;
+            state.droneOsc2 = null;
+            state.droneGain = null;
+            state.droneActive = false;
+
+            dom.btnDrone.textContent = t.listenNote;
+            dom.btnDrone.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+            dom.btnDrone.classList.add('bg-blue-600', 'hover:bg-blue-500');
+        }
+
+        // =========================================================================
+        // 7. RILEVAMENTO MICROFONO & ALGORITMO PITCH (YIN / AUTOCORRELAZIONE)
+        // =========================================================================
+        async function toggleMicrophone() {
+            const t = I18N[currentLang];
+            if (state.micActive) {
+                stopMicrophone();
+                return;
+            }
+            try {
+                const ctx = ensureAudioContext();
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false
+                    }
+                });
+                const source = ctx.createMediaStreamSource(stream);
+                const analyser = ctx.createAnalyser();
+                analyser.fftSize = 4096;
+                analyser.smoothingTimeConstant = 0.2;
+                source.connect(analyser);
+
+                state.micStream = stream;
+                state.analyser = analyser;
+                state.micActive = true;
+                state.mainPaused = false;
+
+                dom.btnMicText.textContent = t.micStop;
+                dom.btnMic.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                dom.btnMic.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                dom.micDot.classList.remove('hidden');
+
+                dom.lblStato.textContent = t.listeningStatus;
+                dom.lblStato.className = "text-base sm:text-lg font-extrabold text-sky-400";
+            } catch (err) {
+                dom.lblStato.textContent = t.micError;
+                dom.lblStato.className = "text-base sm:text-lg font-extrabold text-rose-400";
+            }
+        }
+
+        function stopMicrophone() {
+            const t = I18N[currentLang];
+            if (state.micStream) {
+                state.micStream.getTracks().forEach(track => track.stop());
+            }
+            state.micStream = null;
+            state.analyser = null;
+            state.micActive = false;
+
+            dom.btnMicText.textContent = t.micStart;
+            dom.btnMic.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+            dom.btnMic.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            dom.micDot.classList.add('hidden');
+            resetHoldTimer();
+        }
+
+        // Algoritmo YIN semplificato per rilevamento fondamentale precisa su ottoni (140 Hz - 1150 Hz)
+        function detectPitchYIN(buffer, sampleRate) {
+            const SIZE = buffer.length;
+            let rms = 0;
+            for (let i = 0; i < SIZE; i++) {
+                rms += buffer[i] * buffer[i];
+            }
+            rms = Math.sqrt(rms / SIZE);
+            if (rms < 0.012) return { freq: -1, rms }; // Soglia silenzio
+
+            const halfSize = Math.floor(SIZE / 2);
+            const minPeriod = Math.floor(sampleRate / 1150); // ~Do6 reale (Sib5)
+            const maxPeriod = Math.min(halfSize - 1, Math.floor(sampleRate / 145)); // ~Fa#3 tromba
+
+            const yinBuffer = new Float32Array(maxPeriod + 1);
+            yinBuffer[0] = 1;
+            let runningSum = 0;
+
+            for (let tau = 1; tau <= maxPeriod; tau++) {
+                let diff = 0;
+                for (let i = 0; i < halfSize; i++) {
+                    const delta = buffer[i] - buffer[i + tau];
+                    diff += delta * delta;
+                }
+                runningSum += diff;
+                yinBuffer[tau] = runningSum === 0 ? 1 : (diff * tau) / runningSum;
+            }
+
+            // Trova primo minimo sotto soglia 0.15
+            const threshold = 0.15;
+            let tauEstimate = -1;
+            for (let tau = minPeriod; tau < maxPeriod; tau++) {
+                if (yinBuffer[tau] < threshold) {
+                    while (tau + 1 < maxPeriod && yinBuffer[tau + 1] < yinBuffer[tau]) {
+                        tau++;
+                    }
+                    tauEstimate = tau;
+                    break;
+                }
+            }
+
+            if (tauEstimate === -1) return { freq: -1, rms };
+
+            // Interpolazione parabolica per precisione sub-campione
+            let betterTau = tauEstimate;
+            if (tauEstimate > 1 && tauEstimate < maxPeriod) {
+                const s0 = yinBuffer[tauEstimate - 1];
+                const s1 = yinBuffer[tauEstimate];
+                const s2 = yinBuffer[tauEstimate + 1];
+                const denom = 2 * (2 * s1 - s2 - s0);
+                if (Math.abs(denom) > 1e-6) {
+                    betterTau = tauEstimate + (s2 - s0) / denom;
+                }
+            }
+
+            const freq = sampleRate / betterTau;
+            return { freq, rms };
+        }
+
+        // Analisi Timbro (Centroide spettrale normalizzato rispetto alla fondamentale)
+        function analyzeTimbre(analyser, fundamentalFreq, sampleRate) {
+            const freqData = new Float32Array(analyser.frequencyBinCount);
+            analyser.getFloatFrequencyData(freqData);
+            const binHz = sampleRate / analyser.fftSize;
+
+            let weightedSum = 0;
+            let magSum = 0;
+            const maxBin = Math.min(freqData.length - 1, Math.floor((fundamentalFreq * 10) / binHz));
+            const minBin = Math.max(1, Math.floor((fundamentalFreq * 0.8) / binHz));
+
+            for (let i = minBin; i <= maxBin; i++) {
+                const db = freqData[i];
+                if (db > -85) {
+                    const linearMag = Math.pow(10, db / 20);
+                    const freq = i * binHz;
+                    weightedSum += freq * linearMag;
+                    magSum += linearMag;
+                }
+            }
+
+            if (magSum <= 0) return 0.5;
+            const centroid = weightedSum / magSum;
+            const harmonicRatio = centroid / fundamentalFreq; // ~1.5 scuro, ~2.6 centrato, ~4.0 brillante
+            const normalized = Math.max(0, Math.min(1, (harmonicRatio - 1.3) / 2.8));
+            return normalized;
+        }
+
+        // =========================================================================
+        // 8. LOGICA DI ANALISI E AGGIORNAMENTO UI PRINCIPALE
+        // =========================================================================
+        function findClosestTrumpetNote(concertFreq) {
+            let bestNote = TRUMPET_NOTES[0];
+            let bestCents = Infinity;
+
+            for (const note of TRUMPET_NOTES) {
+                const refFreq = getConcertFreq(note.midiWritten, state.diapason);
+                const cents = 1200 * Math.log2(concertFreq / refFreq);
+                if (Math.abs(cents) < Math.abs(bestCents)) {
+                    bestCents = cents;
+                    bestNote = note;
+                }
+            }
+            return { note: bestNote, cents: bestCents };
+        }
+
+        function updateValvesUI(noteObj) {
+            const t = I18N[currentLang];
+            const valves = noteObj ? noteObj.valves : [];
+            [1, 2, 3].forEach(num => {
+                const el = dom[`pistone${num}`];
+                if (valves.includes(num)) {
+                    el.className = "w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-amber-500 border-4 border-amber-300 flex items-center justify-center text-2xl sm:text-3xl font-black text-zinc-950 shadow-lg shadow-amber-500/30 scale-95 transition-all duration-150";
+                } else {
+                    el.className = "w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-zinc-800 border-2 border-zinc-600 flex items-center justify-center text-2xl sm:text-3xl font-black text-zinc-400 shadow-inner transition-all duration-150";
+                }
+            });
+
+            if (!noteObj) {
+                dom.lblInfoPistoni.textContent = t.playOrChooseNote;
+                dom.lblInfoPistoni.className = "text-sm font-bold text-sky-400 mt-3 text-center";
+                return;
+            }
+
+            if (valves.length === 0) {
+                dom.lblInfoPistoni.textContent = t.openFingering;
+                dom.lblInfoPistoni.className = "text-sm font-bold text-emerald-400 mt-3 text-center";
+            } else {
+                const vText = `${t.valvesLabel}: ${valves.join(" + ")}`;
+                if (noteObj.slide3) {
+                    dom.lblInfoPistoni.textContent = `${vText}  •  ⚠️ ${t.extract3rdSlide}`;
+                    dom.lblInfoPistoni.className = "text-xs sm:text-sm font-extrabold text-amber-400 mt-3 text-center";
+                } else {
+                    dom.lblInfoPistoni.textContent = vText;
+                    dom.lblInfoPistoni.className = "text-sm font-bold text-sky-400 mt-3 text-center";
+                }
+            }
+        }
+
+        function resetHoldTimer() {
+            const t = I18N[currentLang];
+            state.holdStartTime = null;
+            state.lastHoldBeat = 0;
+            state.holdCompletedForCurrentNote = false;
+            dom.lblTimerTitolo.textContent = t.holdTimerZero;
+            dom.lblTimerTitolo.className = "text-sm font-extrabold text-zinc-400";
+
+            [1, 2, 3, 4].forEach(i => {
+                dom[`boxTempo${i}`].className = "bg-zinc-800 text-zinc-500 font-black text-xl sm:text-2xl py-3 rounded-xl text-center border border-zinc-700 transition-colors";
+            });
+        }
+
+        function handleInTuneHold(noteObj) {
+            const t = I18N[currentLang];
+            const now = performance.now();
+            if (!state.holdStartTime) {
+                state.holdStartTime = now;
+                state.lastHoldBeat = 0;
+            }
+
+            const elapsedSec = (now - state.holdStartTime) / 1000;
+            const beatDurationSec = 60 / state.bpm;
+            const currentBeat = Math.min(4, Math.floor(elapsedSec / beatDurationSec) + 1);
+
+            if (currentBeat > state.lastHoldBeat) {
+                state.lastHoldBeat = currentBeat;
+                if (dom.chkSuonoTenuta.checked) {
+                    playClickSound(currentBeat === 4, 780);
+                }
+            }
+
+            [1, 2, 3, 4].forEach(i => {
+                if (i <= currentBeat) {
+                    dom[`boxTempo${i}`].className = "bg-emerald-500 text-zinc-950 font-black text-xl sm:text-2xl py-3 rounded-xl text-center border-2 border-emerald-300 shadow-lg shadow-emerald-500/20 transition-colors";
+                } else {
+                    dom[`boxTempo${i}`].className = "bg-zinc-800 text-zinc-500 font-black text-xl sm:text-2xl py-3 rounded-xl text-center border border-zinc-700 transition-colors";
+                }
+            });
+
+            if (elapsedSec < beatDurationSec * 4) {
+                dom.lblTimerTitolo.textContent = t.holdTimerProgress(currentBeat, elapsedSec.toFixed(1));
+                dom.lblTimerTitolo.className = "text-sm font-extrabold text-emerald-400";
+            } else if (!state.holdCompletedForCurrentNote) {
+                state.holdCompletedForCurrentNote = true;
+                state.streakCount++;
+                dom.lblContatore.textContent = `${t.series}: ${state.streakCount}`;
+                dom.lblTimerTitolo.textContent = t.holdTimerDone(formatNoteName(noteObj.id));
+                dom.lblTimerTitolo.className = "text-sm font-extrabold text-amber-400";
+
+                const msg = t.encouragements[Math.floor(Math.random() * t.encouragements.length)];
+                dom.lblIncoraggiamento.textContent = msg;
+
+                // Se c'è una scala attiva, avanza alla nota successiva
+                const scaleNotes = SCALES_DATA[state.currentScaleKey];
+                if (scaleNotes && scaleNotes.length > 0) {
+                    advanceScaleStep();
+                }
+            }
+        }
+
+        function processAudioFrame() {
+            const t = I18N[currentLang];
+
+            if (state.micActive && state.analyser && !state.mainPaused) {
+                const buffer = new Float32Array(state.analyser.fftSize);
+                state.analyser.getFloatTimeDomainData(buffer);
+                const { freq, rms } = detectPitchYIN(buffer, state.audioCtx.sampleRate);
+                state.rmsLevel = rms;
+
+                if (freq > 0) {
+                    let refNoteObj;
+                    let cents;
+
+                    if (state.targetNoteId !== "AUTO" && NOTE_MAP[state.targetNoteId]) {
+                        refNoteObj = NOTE_MAP[state.targetNoteId];
+                        const refHz = getConcertFreq(refNoteObj.midiWritten, state.diapason);
+                        cents = 1200 * Math.log2(freq / refHz);
+                    } else {
+                        const found = findClosestTrumpetNote(freq);
+                        refNoteObj = found.note;
+                        cents = found.cents;
+                    }
+
+                    state.detectedNote = refNoteObj;
+                    state.detectedCents = cents;
+                    state.detectedHz = freq;
+                    state.timbreScore = analyzeTimbre(state.analyser, freq, state.audioCtx.sampleRate);
+
+                    // Storico intonazione & stabilità
+                    state.centsHistory.push(Math.max(-50, Math.min(50, cents)));
+                    if (state.centsHistory.length > 150) state.centsHistory.shift();
+
+                    state.stabilityHistory.push(cents);
+                    if (state.stabilityHistory.length > 25) state.stabilityHistory.shift();
+
+                    // Calcolo stabilità flusso d'aria
+                    let stabilityPct = 100;
+                    if (state.stabilityHistory.length > 4) {
+                        const mean = state.stabilityHistory.reduce((a, b) => a + b, 0) / state.stabilityHistory.length;
+                        const variance = state.stabilityHistory.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / state.stabilityHistory.length;
+                        const stdDev = Math.sqrt(variance);
+                        stabilityPct = Math.max(0, Math.min(100, Math.round(100 - stdDev * 4.5)));
+                    }
+
+                    const stabLabel = stabilityPct >= 82 ? t.airSteady : (stabilityPct >= 60 ? t.airSlightWobble : t.airUnstable);
+                    dom.lblStabilita.textContent = `${t.airStability}: ${stabilityPct}% (${stabLabel})`;
+
+                    // Aggiorna UI Nota e Stato
+                    const absCents = Math.abs(cents);
+                    const inGreen = absCents <= state.toleranceCents;
+                    const refHz = getConcertFreq(refNoteObj.midiWritten, state.diapason);
+                    const diffHz = (freq - refHz).toFixed(1);
+                    const signedCents = (cents >= 0 ? "+" : "") + Math.round(cents);
+
+                    dom.lblNota.textContent = formatNoteName(refNoteObj.id);
+                    updateValvesUI(refNoteObj);
+
+                    if (inGreen) {
+                        dom.lblNota.className = "text-7xl sm:text-8xl font-black tracking-tight text-emerald-400 leading-none my-1";
+                        dom.lblStato.textContent = `${t.inOptimalRange} (${signedCents} cents)`;
+                        dom.lblStato.className = "text-base sm:text-lg font-extrabold text-emerald-400";
+                        handleInTuneHold(refNoteObj);
+                    } else if (absCents <= 25) {
+                        dom.lblNota.className = "text-7xl sm:text-8xl font-black tracking-tight text-amber-400 leading-none my-1";
+                        dom.lblStato.textContent = t.outByCents(Math.round(absCents), cents < 0);
+                        dom.lblStato.className = "text-base sm:text-lg font-extrabold text-amber-400";
+                        resetHoldTimer();
+                    } else {
+                        dom.lblNota.className = "text-7xl sm:text-8xl font-black tracking-tight text-rose-500 leading-none my-1";
+                        dom.lblStato.textContent = t.veryOutCents(Math.round(absCents), cents < 0);
+                        dom.lblStato.className = "text-base sm:text-lg font-extrabold text-rose-500";
+                        resetHoldTimer();
+                    }
+
+                    dom.lblConfronto.textContent = t.pitchComparison(
+                        freq.toFixed(1),
+                        formatNoteName(refNoteObj.id),
+                        refHz.toFixed(1),
+                        signedCents,
+                        (diffHz >= 0 ? "+" : "") + diffHz
+                    );
+
+                    // Dinamica text
+                    const dynLabel = rms < 0.025 ? "pp" : rms < 0.05 ? "p" : rms < 0.09 ? "mp" : rms < 0.15 ? "mf" : rms < 0.24 ? "f" : "ff";
+                    const dbApprox = Math.round(20 * Math.log10(rms) + 95);
+                    dom.lblDinamicaVal.textContent = `${dynLabel} (~${Math.max(35, dbApprox)} dB)`;
+                    dom.lblDinamicaVal.className = "text-xs sm:text-sm font-extrabold text-sky-400";
+
+                    // Timbro text
+                    if (state.timbreScore < 0.32) {
+                        dom.lblTimbroVal.textContent = t.timbreDark;
+                        dom.lblTimbroVal.className = "text-xs sm:text-sm font-bold text-indigo-400";
+                    } else if (state.timbreScore <= 0.68) {
+                        dom.lblTimbroVal.textContent = t.timbreCentered;
+                        dom.lblTimbroVal.className = "text-xs sm:text-sm font-extrabold text-emerald-400";
+                    } else {
+                        dom.lblTimbroVal.textContent = t.timbreBright;
+                        dom.lblTimbroVal.className = "text-xs sm:text-sm font-bold text-amber-400";
+                    }
+                } else {
+                    // Silenzio
+                    state.rmsLevel *= 0.82;
+                    state.detectedNote = null;
+                    if (!state.droneActive) {
+                        dom.lblNota.textContent = state.targetNoteId !== "AUTO" ? formatNoteName(state.targetNoteId) : "--";
+                        dom.lblNota.className = "text-7xl sm:text-8xl font-black tracking-tight text-zinc-500 leading-none my-1";
+                        dom.lblStato.textContent = t.listeningStatus;
+                        dom.lblStato.className = "text-base sm:text-lg font-extrabold text-zinc-400";
+                    }
+                    resetHoldTimer();
+                }
+            }
+
+            drawIntonationBar();
+            drawDynamicsBar();
+            drawTimbreBar();
+            drawHoldHistoryGraph();
+
+            requestAnimationFrame(processAudioFrame);
+        }
+
+        // =========================================================================
+        // 9. RENDERING CANVAS PRINCIPALI (BARRA, DINAMICA, TIMBRO, STORICO)
+        // =========================================================================
+        function resizeCanvasToDisplaySize(canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const width = Math.max(1, Math.floor(rect.width * dpr));
+            const height = Math.max(1, Math.floor(rect.height * dpr));
+            if (canvas.width !== width || canvas.height !== height) {
+                canvas.width = width;
+                canvas.height = height;
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, w: rect.width, h: rect.height };
+        }
+
+        function drawIntonationBar() {
+            const { ctx, w, h } = resizeCanvasToDisplaySize(dom.canvasBarra);
+            ctx.clearRect(0, 0, w, h);
+
+            // Sfondo
+            ctx.fillStyle = "#18181b";
+            ctx.beginPath();
+            ctx.roundRect(0, 0, w, h, 8);
+            ctx.fill();
+
+            const centerX = w / 2;
+            const maxCents = 50;
+            const greenHalfWidth = (state.toleranceCents / maxCents) * (w / 2);
+
+            // Fascia gialla (+/- 25 cents)
+            const yellowHalfWidth = (25 / maxCents) * (w / 2);
+            ctx.fillStyle = "rgba(251, 191, 36, 0.14)";
+            ctx.fillRect(centerX - yellowHalfWidth, 8, yellowHalfWidth * 2, h - 16);
+
+            // Fascia verde (+/- toleranceCents)
+            ctx.fillStyle = "rgba(16, 185, 129, 0.28)";
+            ctx.fillRect(centerX - greenHalfWidth, 8, greenHalfWidth * 2, h - 16);
+
+            // Tacche graduate (-50 a +50)
+            ctx.strokeStyle = "#3f3f46";
+            ctx.fillStyle = "#71717a";
+            ctx.font = "bold 10px Inter, sans-serif";
+            ctx.textAlign = "center";
+
+            for (let c = -40; c <= 40; c += 10) {
+                const x = centerX + (c / maxCents) * (w / 2);
+                ctx.beginPath();
+                ctx.moveTo(x, c === 0 ? 4 : 18);
+                ctx.lineTo(x, h - 18);
+                ctx.lineWidth = c === 0 ? 2.5 : 1;
+                ctx.strokeStyle = c === 0 ? "#10b981" : "#3f3f46";
+                ctx.stroke();
+
+                if (c % 20 === 0) {
+                    ctx.fillText(c === 0 ? "0" : (c > 0 ? `+${c}` : `${c}`), x, h - 5);
+                }
+            }
+
+            // Cursore nota rilevata
+            if (state.detectedNote && state.micActive && !state.mainPaused) {
+                const clamped = Math.max(-maxCents, Math.min(maxCents, state.detectedCents));
+                const needleX = centerX + (clamped / maxCents) * (w / 2);
+                const inGreen = Math.abs(state.detectedCents) <= state.toleranceCents;
+
+                ctx.fillStyle = inGreen ? "#10b981" : (Math.abs(state.detectedCents) <= 25 ? "#fbbf24" : "#f43f5e");
+                ctx.beginPath();
+                ctx.roundRect(needleX - 5, 6, 10, h - 12, 5);
+                ctx.fill();
+
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+        }
+
+        function drawDynamicsBar() {
+            const { ctx, w, h } = resizeCanvasToDisplaySize(dom.canvasDinamica);
+            ctx.clearRect(0, 0, w, h);
+
+            const level = Math.min(1, state.rmsLevel * 3.8);
+            const grad = ctx.createLinearGradient(0, 0, w, 0);
+            grad.addColorStop(0, "#38bdf8");
+            grad.addColorStop(0.55, "#10b981");
+            grad.addColorStop(0.85, "#fbbf24");
+            grad.addColorStop(1, "#f43f5e");
+
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w * level, h);
+
+            // Tacche pp - p - mp - mf - f - ff
+            const labels = ["pp", "p", "mp", "mf", "f", "ff"];
+            ctx.fillStyle = "rgba(255,255,255,0.65)";
+            ctx.font = "bold 10px Inter, sans-serif";
+            ctx.textAlign = "center";
+            labels.forEach((lbl, idx) => {
+                const x = ((idx + 0.5) / labels.length) * w;
+                ctx.fillText(lbl, x, h / 2 + 3.5);
+            });
+        }
+
+        function drawTimbreBar() {
+            const { ctx, w, h } = resizeCanvasToDisplaySize(dom.canvasTimbro);
+            ctx.clearRect(0, 0, w, h);
+
+            // Zona centrale ottimale (32% - 68%)
+            ctx.fillStyle = "rgba(16, 185, 129, 0.22)";
+            ctx.fillRect(w * 0.32, 0, w * 0.36, h);
+
+            ctx.fillStyle = "rgba(16, 185, 129, 0.75)";
+            ctx.font = "bold 9px Inter, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(I18N[currentLang].optimalTimbreZone, w * 0.5, h / 2 + 3);
+
+            if (state.detectedNote && state.micActive && !state.mainPaused) {
+                const x = state.timbreScore * w;
+                ctx.fillStyle = (state.timbreScore >= 0.32 && state.timbreScore <= 0.68) ? "#10b981" : "#fbbf24";
+                ctx.beginPath();
+                ctx.arc(x, h / 2, h * 0.36, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+        }
+
+        function drawHoldHistoryGraph() {
+            const { ctx, w, h } = resizeCanvasToDisplaySize(dom.canvasGrafico);
+            const t = I18N[currentLang];
+            ctx.clearRect(0, 0, w, h);
+
+            const midY = h / 2;
+            const greenHalfH = (state.toleranceCents / 50) * (h / 2);
+
+            // Fascia verde centrale
+            ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
+            ctx.fillRect(0, midY - greenHalfH, w, greenHalfH * 2);
+
+            // Linea zero
+            ctx.strokeStyle = "rgba(16, 185, 129, 0.45)";
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(0, midY);
+            ctx.lineTo(w, midY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Titolo grafico
+            ctx.fillStyle = "#71717a";
+            ctx.font = "bold 10px Inter, sans-serif";
+            ctx.textAlign = "left";
+            ctx.fillText(t.holdGraphTitle, 10, 14);
+
+            // Tracciato storico
+            if (state.centsHistory.length > 1) {
+                ctx.beginPath();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = "#38bdf8";
+
+                state.centsHistory.forEach((cVal, idx) => {
+                    const x = (idx / 150) * w;
+                    const y = midY - (cVal / 50) * (h / 2);
+                    if (idx === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+            }
+        }
+
+        // =========================================================================
+        // 10. GESTIONE SCALE ED ESERCIZI GUIDATI
+        // =========================================================================
+        function renderScaleSequence() {
+            const t = I18N[currentLang];
+            const notes = SCALES_DATA[state.currentScaleKey];
+            dom.frameSequenzaNote.innerHTML = '';
+
+            if (!notes || notes.length === 0) {
+                const span = document.createElement('span');
+                span.className = "text-xs sm:text-sm text-zinc-400";
+                span.textContent = t.scaleHint;
+                dom.frameSequenzaNote.appendChild(span);
+                return;
+            }
+
+            notes.forEach((noteId, idx) => {
+                const badge = document.createElement('button');
+                badge.textContent = formatNoteName(noteId);
+                badge.className = idx < state.scaleIndex
+                    ? "px-2.5 py-1 rounded-md text-xs font-extrabold bg-emerald-600/30 text-emerald-400 border border-emerald-500/40"
+                    : idx === state.scaleIndex
+                        ? "px-3 py-1 rounded-md text-xs sm:text-sm font-black bg-amber-500 text-zinc-950 shadow scale-105"
+                        : "px-2.5 py-1 rounded-md text-xs font-bold bg-zinc-800 text-zinc-400 border border-zinc-700";
+                badge.onclick = () => {
+                    state.scaleIndex = idx;
+                    selectScaleStep(idx);
+                };
+                dom.frameSequenzaNote.appendChild(badge);
+            });
+        }
+
+        function selectScaleStep(idx) {
+            const t = I18N[currentLang];
+            const notes = SCALES_DATA[state.currentScaleKey];
+            if (!notes || notes.length === 0) return;
+
+            state.scaleIndex = idx;
+            const targetId = notes[idx];
+            state.targetNoteId = targetId;
+            dom.comboNota.value = targetId;
+
+            const noteObj = NOTE_MAP[targetId];
+            updateValvesUI(noteObj);
+            dom.lblNota.textContent = formatNoteName(targetId);
+            dom.lblStato.textContent = idx === 0 ? t.startScaleMsg(formatNoteName(targetId)) : t.nextScaleMsg(formatNoteName(targetId));
+            dom.lblStato.className = "text-base sm:text-lg font-extrabold text-amber-400";
+            resetHoldTimer();
+            renderScaleSequence();
+        }
+
+        function advanceScaleStep() {
+            const t = I18N[currentLang];
+            const notes = SCALES_DATA[state.currentScaleKey];
+            if (!notes || notes.length === 0) return;
+
+            if (state.scaleIndex + 1 < notes.length) {
+                selectScaleStep(state.scaleIndex + 1);
+            } else {
+                dom.lblStato.textContent = t.scaleCompletedMsg;
+                dom.lblStato.className = "text-base sm:text-lg font-extrabold text-emerald-400";
+                state.scaleIndex = notes.length;
+                renderScaleSequence();
+            }
+        }
+
+        // =========================================================================
+        // 11. METRONOMO 4/4 CON NOTE CASUALI
+        // =========================================================================
+        const METRO_POOL = ["Do4", "Re4", "Mi4", "Fa4", "Sol4", "La4", "Sib4", "Si4", "Do5", "Re5", "Mi5"];
+
+        function pickRandomMetroNote(exclude) {
+            const filtered = METRO_POOL.filter(n => n !== exclude);
+            return filtered[Math.floor(Math.random() * filtered.length)];
+        }
+
+        function startMetronomeWithDialog() {
+            const t = I18N[currentLang];
+            if (state.metroRunning) {
+                stopMetronome();
+                return;
+            }
+
+            if (state.micActive && !state.mainPaused) {
+                showCustomDialog(t.metroDialogTitle, t.metroDialogMsg, [
+                    {
+                        label: t.dialogYes,
+                        primary: true,
+                        onClick: () => {
+                            state.mainPaused = true;
+                            dom.lblStato.textContent = t.mainPausedMetro;
+                            dom.lblStato.className = "text-base sm:text-lg font-extrabold text-amber-400";
+                            launchMetronomeLoop();
+                        }
+                    },
+                    {
+                        label: t.dialogNo,
+                        primary: false,
+                        onClick: () => launchMetronomeLoop()
+                    }
+                ]);
+            } else {
+                launchMetronomeLoop();
+            }
+        }
+
+        function launchMetronomeLoop() {
+            const t = I18N[currentLang];
+            ensureAudioContext();
+            state.metroRunning = true;
+            state.metroBeat = 0;
+            state.metroCurrNote = "Do4";
+            state.metroNextNote = "---";
+
+            dom.btnMetroStart.textContent = t.metroStop;
+            dom.btnMetroStart.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+            dom.btnMetroStart.classList.add('bg-rose-600', 'hover:bg-rose-500');
+
+            dom.lblMetroNotaOra.textContent = formatNoteName(state.metroCurrNote);
+            dom.lblMetroNotaDopo.textContent = "---";
+
+            let prepLeft = state.metroPrepSec;
+            if (prepLeft > 0) {
+                dom.lblMetroStato.textContent = t.metroPrepareFor(formatNoteName(state.metroCurrNote), prepLeft);
+                playClickSound(false, 600);
+                state.metroTimerId = setInterval(() => {
+                    prepLeft--;
+                    if (prepLeft > 0) {
+                        dom.lblMetroStato.textContent = t.metroPrepareFor(formatNoteName(state.metroCurrNote), prepLeft);
+                        playClickSound(false, 600);
+                    } else {
+                        clearInterval(state.metroTimerId);
+                        startBeatInterval();
+                    }
+                }, 1000);
+            } else {
+                startBeatInterval();
+            }
+        }
+
+        function startBeatInterval() {
+            const beatMs = (60 / state.metroBpm) * 1000;
+            tickMetronomeBeat();
+            state.metroTimerId = setInterval(tickMetronomeBeat, beatMs);
+        }
+
+        function tickMetronomeBeat() {
+            const t = I18N[currentLang];
+            state.metroBeat = (state.metroBeat % 4) + 1;
+
+            if (state.metroBeat === 1) {
+                if (state.metroNextNote !== "---") {
+                    state.metroCurrNote = state.metroNextNote;
+                    state.metroNextNote = "---";
+                }
+                dom.lblMetroNotaOra.textContent = formatNoteName(state.metroCurrNote);
+                dom.lblMetroNotaDopo.textContent = "---";
+                updateValvesUI(NOTE_MAP[state.metroCurrNote]);
+                dom.lblMetroStato.textContent = t.metroBeatPlay(1, formatNoteName(state.metroCurrNote));
+                playClickSound(true, 960);
+            } else if (state.metroBeat === 2) {
+                state.metroNextNote = pickRandomMetroNote(state.metroCurrNote);
+                dom.lblMetroNotaDopo.textContent = formatNoteName(state.metroNextNote);
+                dom.lblMetroStato.textContent = t.metroPlayNext(formatNoteName(state.metroCurrNote), formatNoteName(state.metroNextNote));
+                playClickSound(false, 740);
+            } else {
+                dom.lblMetroStato.textContent = t.metroBeatPlay(state.metroBeat, formatNoteName(state.metroCurrNote));
+                playClickSound(false, 740);
+            }
+
+            [1, 2, 3, 4].forEach(b => {
+                const box = dom[`metroBox${b}`];
+                if (b === state.metroBeat) {
+                    box.className = b === 1
+                        ? "bg-amber-500 text-zinc-950 font-black text-xl py-1.5 rounded-lg text-center border-2 border-amber-300 shadow"
+                        : "bg-sky-500 text-zinc-950 font-black text-xl py-1.5 rounded-lg text-center border-2 border-sky-300 shadow";
+                } else {
+                    box.className = "bg-zinc-800 text-zinc-500 font-black text-xl py-1.5 rounded-lg text-center border border-zinc-700";
+                }
+            });
+        }
+
+        function stopMetronome() {
+            const t = I18N[currentLang];
+            if (state.metroTimerId) clearInterval(state.metroTimerId);
+            state.metroTimerId = null;
+            state.metroRunning = false;
+            state.mainPaused = false;
+
+            dom.btnMetroStart.textContent = t.metroStart;
+            dom.btnMetroStart.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+            dom.btnMetroStart.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            dom.lblMetroStato.textContent = t.metroStopped(state.metroPrepSec);
+
+            [1, 2, 3, 4].forEach(b => {
+                dom[`metroBox${b}`].className = "bg-zinc-800 text-zinc-500 font-black text-xl py-1.5 rounded-lg text-center border border-zinc-700";
+            });
+        }
+
+        // =========================================================================
+        // 12. REPERTORIO BRANI, PENTAGRAMMA SCORREVOLE & SINTESI MELODIA
+        // =========================================================================
+        function openRepertoireModal() {
+            const t = I18N[currentLang];
+            const openModal = () => {
+                dom.modalSpartiti.classList.remove('hidden');
+                loadSongIntoRepertoire(state.spSongKey);
+            };
+
+            if (state.micActive && !state.mainPaused) {
+                showCustomDialog(t.spDialogTitle, t.spDialogMsg, [
+                    {
+                        label: t.dialogYes,
+                        primary: true,
+                        onClick: () => {
+                            state.mainPaused = true;
+                            openModal();
+                        }
+                    },
+                    {
+                        label: t.dialogNo,
+                        primary: false,
+                        onClick: () => openModal()
+                    }
+                ]);
+            } else {
+                openModal();
+            }
+        }
+
+        function closeRepertoireModal() {
+            stopRepertoirePlayback();
+            state.mainPaused = false;
+            dom.modalSpartiti.classList.add('hidden');
+        }
+
+        function loadSongIntoRepertoire(songKey) {
+            stopRepertoirePlayback();
+            state.spSongKey = songKey;
+            const song = SONGS_DATA[songKey];
+            const total = song.notes.length;
+
+            state.spStartIdx = 0;
+            state.spEndIdx = total - 1;
+            state.spCurrentIdx = 0;
+            state.spBpm = song.defaultBpm;
+
+            dom.spinSpStart.min = 1;
+            dom.spinSpStart.max = total;
+            dom.spinSpStart.value = 1;
+
+            dom.spinSpEnd.min = 1;
+            dom.spinSpEnd.max = total;
+            dom.spinSpEnd.value = total;
+
+            dom.sliderSpTempo.value = song.defaultBpm;
+            dom.lblSpBpm.textContent = `${song.defaultBpm} BPM`;
+
+            renderRepertoireGrid();
+            drawRepertoireCanvases();
+        }
+
+        function renderRepertoireGrid() {
+            const t = I18N[currentLang];
+            const song = SONGS_DATA[state.spSongKey];
+            dom.gridNoteSpartito.innerHTML = '';
+
+            song.notes.forEach((item, idx) => {
+                const btn = document.createElement('button');
+                const inRange = idx >= state.spStartIdx && idx <= state.spEndIdx;
+                const isActive = idx === state.spCurrentIdx;
+                const label = item.note === "REST" ? t.spRestLabel : formatNoteName(item.note);
+
+                btn.innerHTML = `<span class="block text-[9px] opacity-60">#${idx + 1}</span><span class="block font-extrabold">${label}</span>`;
+                btn.className = isActive
+                    ? "p-1.5 rounded-lg bg-amber-500 text-slate-950 border-2 border-white shadow scale-105 text-xs cursor-pointer"
+                    : inRange
+                        ? "p-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-sky-300 border border-sky-500/40 text-xs cursor-pointer"
+                        : "p-1.5 rounded-lg bg-slate-900/70 hover:bg-slate-800 text-slate-500 border border-slate-800 text-xs cursor-pointer";
+
+                // Clic sinistro -> imposta inizio (Da)
+                btn.addEventListener('click', (e) => {
+                    if (e.altKey) {
+                        setRepertoireEnd(idx);
+                    } else {
+                        setRepertoireStart(idx);
+                    }
+                });
+
+                // Clic destro -> imposta fine (A)
+                btn.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    setRepertoireEnd(idx);
+                });
+
+                dom.gridNoteSpartito.appendChild(btn);
+            });
+        }
+
+        function setRepertoireStart(idx) {
+            const t = I18N[currentLang];
+            state.spStartIdx = Math.min(idx, state.spEndIdx);
+            state.spCurrentIdx = state.spStartIdx;
+            dom.spinSpStart.value = state.spStartIdx + 1;
+            dom.lblSpartitoStato.textContent = t.spSelection(state.spStartIdx + 1, state.spEndIdx + 1);
+            renderRepertoireGrid();
+            drawRepertoireCanvases();
+        }
+
+        function setRepertoireEnd(idx) {
+            const t = I18N[currentLang];
+            state.spEndIdx = Math.max(idx, state.spStartIdx);
+            dom.spinSpEnd.value = state.spEndIdx + 1;
+            dom.lblSpartitoStato.textContent = t.spSelection(state.spStartIdx + 1, state.spEndIdx + 1);
+            renderRepertoireGrid();
+            drawRepertoireCanvases();
+        }
+
+        function playSynthBrassNote(noteId, durationSec) {
+            if (dom.chkSpMute.checked || noteId === "REST") return;
+            const noteObj = NOTE_MAP[noteId];
+            if (!noteObj) return;
+
+            const ctx = ensureAudioContext();
+            const freq = getConcertFreq(noteObj.midiWritten, state.diapason);
+            const now = ctx.currentTime;
+
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+
+            osc1.type = 'sawtooth';
+            osc1.frequency.setValueAtTime(freq, now);
+            osc2.type = 'triangle';
+            osc2.frequency.setValueAtTime(freq, now);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(freq * 2.2, now);
+            filter.frequency.linearRampToValueAtTime(freq * 5.0, now + 0.06);
+            filter.frequency.exponentialRampToValueAtTime(freq * 2.8, now + durationSec);
+
+            const playDur = Math.max(0.08, durationSec * 0.92);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.18, now + 0.035);
+            gain.gain.setValueAtTime(0.16, now + playDur - 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + playDur);
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + playDur + 0.02);
+            osc2.stop(now + playDur + 0.02);
+
+            state.spSynthNodes = { osc1, osc2 };
+        }
+
+        function startRepertoirePlayback() {
+            const t = I18N[currentLang];
+            if (state.spPlaying && state.spPaused) {
+                state.spPaused = false;
+                state.spPausePending = false;
+                dom.btnSpPausa.textContent = t.spPause;
+                dom.lblSpartitoStato.textContent = t.spPlaying;
+                stepRepertoireNote();
+                return;
+            }
+
+            stopRepertoirePlayback();
+            ensureAudioContext();
+
+            state.spPlaying = true;
+            state.spPaused = false;
+            state.spPausePending = false;
+            state.spCurrentIdx = state.spStartIdx;
+            state.spRepTarget = Math.max(1, parseInt(dom.spinSpRep.value, 10) || 1);
+            state.spRepCurrent = 1;
+            state.spLoopInf = dom.chkSpLoop.checked;
+
+            dom.btnSpPausa.disabled = false;
+            dom.btnSpPausa.textContent = t.spPause;
+
+            const prepCount = parseInt(dom.spinSpPrep.value, 10) || 0;
+            const prepIsBeats = dom.chkSpPrepBpm.checked;
+
+            if (prepCount > 0) {
+                let rem = prepCount;
+                const stepMs = prepIsBeats ? (60 / state.spBpm) * 1000 : 1000;
+                dom.lblSpartitoStato.textContent = t.spPrepCountdown(rem, prepIsBeats);
+                drawRepertoireCanvases(true);
+                playClickSound(true, 920);
+
+                state.spPrepIntervalId = setInterval(() => {
+                    rem--;
+                    if (rem > 0) {
+                        dom.lblSpartitoStato.textContent = t.spPrepCountdown(rem, prepIsBeats);
+                        playClickSound(false, 720);
+                    } else {
+                        clearInterval(state.spPrepIntervalId);
+                        state.spPrepIntervalId = null;
+                        stepRepertoireNote();
+                    }
+                }, stepMs);
+            } else {
+                stepRepertoireNote();
+            }
+        }
+
+        function stepRepertoireNote() {
+            const t = I18N[currentLang];
+            if (!state.spPlaying) return;
+
+            if (state.spPausePending) {
+                state.spPaused = true;
+                state.spPausePending = false;
+                dom.btnSpPausa.textContent = t.spResume;
+                dom.lblSpartitoStato.textContent = t.spPaused;
+                return;
+            }
+
+            const song = SONGS_DATA[state.spSongKey];
+            const item = song.notes[state.spCurrentIdx];
+            const beatSec = 60 / state.spBpm;
+            const noteDurSec = item.d * beatSec;
+
+            const totLabel = state.spLoopInf ? "∞" : state.spRepTarget;
+            dom.lblSpartitoStato.textContent = t.spLoopStatus(
+                state.spRepCurrent,
+                totLabel,
+                state.spStartIdx + 1,
+                state.spEndIdx + 1
+            );
+
+            renderRepertoireGrid();
+            drawRepertoireCanvases(false);
+            playSynthBrassNote(item.note, noteDurSec);
+
+            state.spTimeoutId = setTimeout(() => {
+                if (!state.spPlaying) return;
+
+                if (state.spCurrentIdx + 1 <= state.spEndIdx) {
+                    state.spCurrentIdx++;
+                    stepRepertoireNote();
+                } else if (state.spLoopInf || state.spRepCurrent < state.spRepTarget) {
+                    state.spRepCurrent++;
+                    state.spCurrentIdx = state.spStartIdx;
+                    stepRepertoireNote();
+                } else {
+                    const completedLoops = state.spRepCurrent;
+                    stopRepertoirePlayback();
+                    dom.lblSpartitoStato.textContent = t.spCompleted(completedLoops);
+                }
+            }, noteDurSec * 1000);
+        }
+
+        function pauseRepertoirePlayback() {
+            const t = I18N[currentLang];
+            if (!state.spPlaying) return;
+            if (state.spPaused) {
+                startRepertoirePlayback();
+            } else {
+                state.spPausePending = true;
+                dom.lblSpartitoStato.textContent = t.spPauseAtEnd;
+            }
+        }
+
+        function stopRepertoirePlayback() {
+            const t = I18N[currentLang];
+            if (state.spTimeoutId) clearTimeout(state.spTimeoutId);
+            if (state.spPrepIntervalId) clearInterval(state.spPrepIntervalId);
+            state.spTimeoutId = null;
+            state.spPrepIntervalId = null;
+            state.spPlaying = false;
+            state.spPaused = false;
+            state.spPausePending = false;
+            state.spCurrentIdx = state.spStartIdx;
+
+            dom.btnSpPausa.disabled = true;
+            dom.btnSpPausa.textContent = t.spPause;
+            dom.lblSpartitoStato.textContent = t.spStoppedAt(state.spStartIdx + 1, state.spEndIdx + 1);
+
+            renderRepertoireGrid();
+            drawRepertoireCanvases(false);
+        }
+
+        function drawRepertoireCanvases(isPreparing = false) {
+            const t = I18N[currentLang];
+            const song = SONGS_DATA[state.spSongKey];
+            const activeItem = song.notes[state.spCurrentIdx] || song.notes[0];
+            const activeNoteObj = activeItem.note !== "REST" ? NOTE_MAP[activeItem.note] : null;
+
+            // --- 1. CANVAS PENTAGRAMMA SCORREVOLE ---
+            const { ctx, w, h } = resizeCanvasToDisplaySize(dom.canvasStaff);
+            ctx.clearRect(0, 0, w, h);
+
+            // Intestazione pentagramma
+            ctx.fillStyle = "#fbbf24";
+            ctx.font = "bold 12px Inter, sans-serif";
+            ctx.textAlign = "left";
+            const songTitle = t.songs[state.spSongKey] || state.spSongKey;
+            ctx.fillText(t.spCanvasHeader(songTitle, state.spStartIdx + 1, state.spEndIdx + 1), 14, 22);
+
+            const lineSpacing = 14;
+            const bottomLineY = h * 0.68; // Mi4 (1a linea)
+
+            // 5 linee del pentagramma
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = 1.5;
+            for (let l = 0; l < 5; l++) {
+                const y = bottomLineY - l * lineSpacing;
+                ctx.beginPath();
+                ctx.moveTo(24, y);
+                ctx.lineTo(w - 24, y);
+                ctx.stroke();
+            }
+
+            // Chiave di violino stilizzata
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "bold 54px serif";
+            ctx.fillText("𝄞", 28, bottomLineY + 6);
+
+            // Note visibili intorno a spCurrentIdx
+            const playheadX = Math.max(120, w * 0.28);
+            const noteStepX = 68;
+
+            // Linea cursore attivo
+            ctx.strokeStyle = "rgba(251, 191, 36, 0.35)";
+            ctx.lineWidth = 24;
+            ctx.beginPath();
+            ctx.moveTo(playheadX, bottomLineY - 5 * lineSpacing);
+            ctx.lineTo(playheadX, bottomLineY + 2.5 * lineSpacing);
+            ctx.stroke();
+
+            song.notes.forEach((item, idx) => {
+                const offset = idx - state.spCurrentIdx;
+                const x = playheadX + offset * noteStepX;
+                if (x < 85 || x > w - 30) return;
+
+                const isCurrent = idx === state.spCurrentIdx;
+                const inSel = idx >= state.spStartIdx && idx <= state.spEndIdx;
+
+                if (item.note === "REST") {
+                    ctx.fillStyle = isCurrent ? "#fbbf24" : "#94a3b8";
+                    ctx.font = "bold 22px Inter, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText("𝄽", x, bottomLineY - 1.5 * lineSpacing);
+                    ctx.font = "bold 11px Inter, sans-serif";
+                    ctx.fillText(t.spRestLabel, x, bottomLineY + 34);
+                    return;
+                }
+
+                const nObj = NOTE_MAP[item.note];
+                // staffStep: Mi4 = 2 -> bottomLineY; ogni step = half lineSpacing
+                const y = bottomLineY - ((nObj.staffStep - 2) * (lineSpacing / 2));
+
+                // Taglio addizionale per Do4 / Do#4 (staffStep <= 0)
+                if (nObj.staffStep <= 0) {
+                    ctx.strokeStyle = isCurrent ? "#fbbf24" : "#94a3b8";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(x - 14, bottomLineY + lineSpacing);
+                    ctx.lineTo(x + 14, bottomLineY + lineSpacing);
+                    ctx.stroke();
+                }
+
+                // Testa nota
+                ctx.fillStyle = isCurrent ? "#fbbf24" : (inSel ? "#38bdf8" : "#475569");
+                ctx.beginPath();
+                ctx.ellipse(x, y, 9, 6.5, -0.25, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Gambo
+                ctx.strokeStyle = ctx.fillStyle;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                if (nObj.staffStep < 6) {
+                    ctx.moveTo(x + 8, y);
+                    ctx.lineTo(x + 8, y - 32);
+                } else {
+                    ctx.moveTo(x - 8, y);
+                    ctx.lineTo(x - 8, y + 32);
+                }
+                ctx.stroke();
+
+                // Alterazione (# o b)
+                const dispName = formatNoteName(item.note);
+                if (dispName.includes("#") || dispName.includes("b")) {
+                    ctx.font = "bold 14px Inter, sans-serif";
+                    ctx.textAlign = "right";
+                    ctx.fillText(dispName.includes("#") ? "♯" : "♭", x - 12, y + 4);
+                }
+
+                // Nome nota sotto
+                ctx.font = isCurrent ? "900 13px Inter, sans-serif" : "bold 11px Inter, sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(dispName, x, bottomLineY + 34);
+            });
+
+            // Footer info pentagramma
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = "bold 12px Inter, sans-serif";
+            ctx.textAlign = "left";
+            if (isPreparing) {
+                ctx.fillStyle = "#fbbf24";
+                ctx.fillText(`🎺 ${t.spPrepareBanner}`, 14, h - 12);
+            } else if (!activeNoteObj) {
+                ctx.fillText(t.spRestFooter(state.spCurrentIdx + 1), 14, h - 12);
+            } else {
+                const hz = getConcertFreq(activeNoteObj.midiWritten, state.diapason).toFixed(1);
+                ctx.fillText(t.spActiveNoteFooter(
+                    formatNoteName(activeNoteObj.id),
+                    state.spCurrentIdx + 1,
+                    state.spStartIdx + 1,
+                    state.spEndIdx + 1,
+                    hz
+                ), 14, h - 12);
+            }
+
+            // --- 2. CANVAS PISTONI REPERTORIO ---
+            const vCanvas = resizeCanvasToDisplaySize(dom.canvasValves);
+            const vCtx = vCanvas.ctx;
+            const vw = vCanvas.w;
+            const vh = vCanvas.h;
+            vCtx.clearRect(0, 0, vw, vh);
+
+            vCtx.fillStyle = "#94a3b8";
+            vCtx.font = "bold 12px Inter, sans-serif";
+            vCtx.textAlign = "center";
+            vCtx.fillText(t.spValvesLabel, vw / 2, 22);
+
+            const valvesPressed = activeNoteObj ? activeNoteObj.valves : [];
+            const radius = Math.min(30, vw / 9);
+            const spacing = radius * 2.7;
+            const startX = vw / 2 - spacing;
+            const centerY = vh * 0.48;
+
+            [1, 2, 3].forEach((vNum, idx) => {
+                const cx = startX + idx * spacing;
+                const isDown = valvesPressed.includes(vNum);
+
+                vCtx.beginPath();
+                vCtx.arc(cx, centerY, radius, 0, Math.PI * 2);
+                vCtx.fillStyle = isDown ? "#f59e0b" : "#1e293b";
+                vCtx.fill();
+                vCtx.lineWidth = isDown ? 3.5 : 2;
+                vCtx.strokeStyle = isDown ? "#fde68a" : "#475569";
+                vCtx.stroke();
+
+                vCtx.fillStyle = isDown ? "#0f172a" : "#cbd5e1";
+                vCtx.font = "900 20px Inter, sans-serif";
+                vCtx.fillText(`${vNum}`, cx, centerY + 7);
+
+                vCtx.fillStyle = isDown ? "#fbbf24" : "#64748b";
+                vCtx.font = "bold 10px Inter, sans-serif";
+                vCtx.fillText(isDown ? t.spValveDown : t.spValveUp, cx, centerY + radius + 16);
+            });
+
+            const fingeringText = !activeNoteObj
+                ? t.spRestLabel
+                : (valvesPressed.length === 0 ? t.openFingering : valvesPressed.join(" + "));
+
+            vCtx.fillStyle = "#38bdf8";
+            vCtx.font = "bold 13px Inter, sans-serif";
+            vCtx.fillText(t.spFingeringLabel(fingeringText), vw / 2, vh - 16);
+        }
+
+        // =========================================================================
+        // 13. LOCALIZZAZIONE DINAMICA (IT / EN) E POPOLAMENTO SELECT
+        // =========================================================================
+        function applyLanguage(lang) {
+            currentLang = lang;
+            const t = I18N[lang];
+            document.documentElement.lang = lang;
+            document.title = t.pageTitle;
+
+            // Stile bottoni lingua
+            if (lang === 'it') {
+                dom.btnLangIt.className = "px-2.5 py-1 rounded-md text-xs font-extrabold bg-amber-500 text-zinc-950 shadow transition cursor-pointer";
+                dom.btnLangEn.className = "px-2.5 py-1 rounded-md text-xs font-extrabold text-zinc-400 hover:text-white transition cursor-pointer";
+            } else {
+                dom.btnLangEn.className = "px-2.5 py-1 rounded-md text-xs font-extrabold bg-amber-500 text-zinc-950 shadow transition cursor-pointer";
+                dom.btnLangIt.className = "px-2.5 py-1 rounded-md text-xs font-extrabold text-zinc-400 hover:text-white transition cursor-pointer";
+            }
+
+            dom.btnMicText.textContent = state.micActive ? t.micStop : t.micStart;
+            document.getElementById('lblTarget').textContent = t.target;
+            dom.btnDrone.textContent = state.droneActive ? t.stopNote : t.listenNote;
+            document.getElementById('lblDiapason').textContent = t.diapason;
+            document.getElementById('lblTempo').textContent = t.tempo;
+            document.getElementById('lblVerde').textContent = t.greenZone;
+            document.getElementById('btnDonateText').textContent = t.donateBtn;
+            document.getElementById('btnSpartitiText').textContent = t.repertoireBtn;
+            dom.lblContatore.textContent = `${t.series}: ${state.streakCount}`;
+
+            document.getElementById('lblEsercizio').textContent = t.exercise;
+            dom.btnRiavviaScala.textContent = t.restart;
+
+            document.getElementById('lblNotaHeader').textContent = t.trumpetNoteHeader;
+            if (!state.micActive && !state.droneActive) {
+                dom.lblStato.textContent = t.initialStatus;
+            }
+            dom.lblConfronto.textContent = t.optimalZoneHint(state.toleranceCents);
+            document.getElementById('lblDiteggiaturaHeader').textContent = t.fingeringHeader;
+            if (!state.detectedNote && state.targetNoteId === "AUTO") {
+                dom.lblInfoPistoni.textContent = t.playOrChooseNote;
+            }
+
+            document.getElementById('lblDinamicaTitle').textContent = t.dynamicsTitle;
+            document.getElementById('lblTimbroTitle').textContent = t.timbreTitle;
+
+            dom.lblTimerTitolo.textContent = t.holdTimerZero;
+            document.getElementById('lblSuonoQuarti').textContent = t.quarterSound;
+
+            document.getElementById('lblMetroPrepTitle').textContent = t.metroPrepTitle;
+            dom.btnMetroStart.textContent = state.metroRunning ? t.metroStop : t.metroStart;
+            if (!state.metroRunning) {
+                dom.lblMetroStato.textContent = t.metroReady(formatNoteName(state.metroCurrNote), state.metroPrepSec);
+            }
+            document.getElementById('lblMetroNotaOraTitle').textContent = t.metroCurrentNote;
+            document.getElementById('lblMetroNotaDopoTitle').textContent = t.metroNextNote;
+            dom.lblMetroNotaOra.textContent = formatNoteName(state.metroCurrNote);
+            dom.lblMetroNotaDopo.textContent = state.metroNextNote === "---" ? "---" : formatNoteName(state.metroNextNote);
+
+            document.getElementById('lblFooterSubtitle').textContent = t.footerSubtitle;
+            document.getElementById('lblFooterCredits').textContent = t.footerCredits;
+            document.getElementById('lblFooterDonate').textContent = t.footerDonate;
+
+            // Repertorio
+            document.getElementById('lblSpRepertorioTitle').textContent = t.spTitle;
+            dom.btnChiudiSpartiti.textContent = t.spClose;
+            document.getElementById('lblSpHint').innerHTML = t.spHintHtml;
+            dom.btnStrofa1.textContent = t.spPart1;
+            dom.btnStrofa2.textContent = t.spPart2;
+            dom.btnTuttoBrano.textContent = t.spWholeSong;
+            dom.btnSpPlay.textContent = t.spPlay;
+            dom.btnSpPausa.textContent = state.spPaused ? t.spResume : t.spPause;
+            dom.btnSpStop.textContent = t.spStop;
+            document.getElementById('lblSpMute').textContent = t.spMute;
+            document.getElementById('lblSpFrom').textContent = t.spFrom;
+            document.getElementById('lblSpTo').textContent = t.spTo;
+            document.getElementById('lblSpRep').textContent = t.spRepeat;
+            document.getElementById('lblSpPrep').textContent = t.spPrep;
+            document.getElementById('lblSpTempoTitle').textContent = t.spTempoTitle;
+
+            populateDropdowns();
+            renderScaleSequence();
+            if (!dom.modalSpartiti.classList.contains('hidden')) {
+                renderRepertoireGrid();
+                drawRepertoireCanvases();
+            }
+        }
+
+        function populateDropdowns() {
+            const t = I18N[currentLang];
+
+            // Target Nota
+            const prevTarget = state.targetNoteId;
+            dom.comboNota.innerHTML = '';
+            const autoOpt = document.createElement('option');
+            autoOpt.value = "AUTO";
+            autoOpt.textContent = t.autoDetect;
+            dom.comboNota.appendChild(autoOpt);
+
+            TRUMPET_NOTES.forEach(n => {
+                const opt = document.createElement('option');
+                opt.value = n.id;
+                opt.textContent = formatNoteName(n.id);
+                dom.comboNota.appendChild(opt);
+            });
+            dom.comboNota.value = prevTarget;
+
+            // Scale ed Esercizi
+            const prevScale = state.currentScaleKey;
+            dom.comboEsercizi.innerHTML = '';
+            Object.keys(SCALES_DATA).forEach(key => {
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = t.scales[key] || key;
+                dom.comboEsercizi.appendChild(opt);
+            });
+            dom.comboEsercizi.value = prevScale;
+
+            // Brani Repertorio
+            const prevSong = state.spSongKey;
+            dom.comboBrani.innerHTML = '';
+            Object.keys(SONGS_DATA).forEach(key => {
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = t.songs[key] || key;
+                dom.comboBrani.appendChild(opt);
+            });
+            dom.comboBrani.value = prevSong;
+        }
+
+        // =========================================================================
+        // 14. COLLEGAMENTO EVENT LISTENERS E AVVIO
+        // =========================================================================
+        function bindEvents() {
+            dom.btnMic.addEventListener('click', toggleMicrophone);
+            dom.btnDrone.addEventListener('click', toggleDrone);
+
+            dom.comboNota.addEventListener('change', (e) => {
+                state.targetNoteId = e.target.value;
+                resetHoldTimer();
+                if (state.targetNoteId !== "AUTO") {
+                    const nObj = NOTE_MAP[state.targetNoteId];
+                    updateValvesUI(nObj);
+                    dom.lblNota.textContent = formatNoteName(nObj.id);
+                } else {
+                    updateValvesUI(null);
+                }
+                if (state.droneActive) {
+                    stopDrone();
+                    toggleDrone();
+                }
+            });
+
+            dom.comboDiapason.addEventListener('change', (e) => {
+                state.diapason = parseInt(e.target.value, 10);
+                if (state.droneActive) {
+                    stopDrone();
+                    toggleDrone();
+                }
+            });
+
+            dom.comboBpm.addEventListener('change', (e) => {
+                state.bpm = parseInt(e.target.value, 10);
+                resetHoldTimer();
+            });
+
+            dom.btnTolMinus.addEventListener('click', () => {
+                state.toleranceCents = Math.max(2, state.toleranceCents - 2);
+                dom.lblValoreTol.textContent = `+/-${state.toleranceCents} c`;
+                dom.lblConfronto.textContent = I18N[currentLang].optimalZoneHint(state.toleranceCents);
+            });
+
+            dom.btnTolPlus.addEventListener('click', () => {
+                state.toleranceCents = Math.min(30, state.toleranceCents + 2);
+                dom.lblValoreTol.textContent = `+/-${state.toleranceCents} c`;
+                dom.lblConfronto.textContent = I18N[currentLang].optimalZoneHint(state.toleranceCents);
+            });
+
+            dom.btnLangIt.addEventListener('click', () => applyLanguage('it'));
+            dom.btnLangEn.addEventListener('click', () => applyLanguage('en'));
+
+            // Scale
+            dom.comboEsercizi.addEventListener('change', (e) => {
+                state.currentScaleKey = e.target.value;
+                state.scaleIndex = 0;
+                const notes = SCALES_DATA[state.currentScaleKey];
+                if (notes && notes.length > 0) {
+                    selectScaleStep(0);
+                } else {
+                    state.targetNoteId = "AUTO";
+                    dom.comboNota.value = "AUTO";
+                    renderScaleSequence();
+                }
+            });
+
+            dom.btnRiavviaScala.addEventListener('click', () => {
+                const notes = SCALES_DATA[state.currentScaleKey];
+                if (notes && notes.length > 0) {
+                    selectScaleStep(0);
+                }
+            });
+
+            // Metronomo
+            dom.btnMetroBpmMinus.addEventListener('click', () => {
+                state.metroBpm = Math.max(40, state.metroBpm - 5);
+                dom.lblMetroBpm.textContent = `${state.metroBpm} BPM`;
+                if (state.metroRunning) {
+                    stopMetronome();
+                    launchMetronomeLoop();
+                }
+            });
+
+            dom.btnMetroBpmPlus.addEventListener('click', () => {
+                state.metroBpm = Math.min(200, state.metroBpm + 5);
+                dom.lblMetroBpm.textContent = `${state.metroBpm} BPM`;
+                if (state.metroRunning) {
+                    stopMetronome();
+                    launchMetronomeLoop();
+                }
+            });
+
+            dom.btnMetroPrepMinus.addEventListener('click', () => {
+                state.metroPrepSec = Math.max(0, state.metroPrepSec - 1);
+                dom.lblMetroPrep.textContent = `${state.metroPrepSec}s`;
+                if (!state.metroRunning) {
+                    dom.lblMetroStato.textContent = I18N[currentLang].metroReady(formatNoteName(state.metroCurrNote), state.metroPrepSec);
+                }
+            });
+
+            dom.btnMetroPrepPlus.addEventListener('click', () => {
+                state.metroPrepSec = Math.min(15, state.metroPrepSec + 1);
+                dom.lblMetroPrep.textContent = `${state.metroPrepSec}s`;
+                if (!state.metroRunning) {
+                    dom.lblMetroStato.textContent = I18N[currentLang].metroReady(formatNoteName(state.metroCurrNote), state.metroPrepSec);
+                }
+            });
+
+            dom.btnMetroStart.addEventListener('click', startMetronomeWithDialog);
+
+            // Repertorio Brani
+            dom.btnSpartiti.addEventListener('click', openRepertoireModal);
+            dom.btnChiudiSpartiti.addEventListener('click', closeRepertoireModal);
+
+            dom.comboBrani.addEventListener('change', (e) => {
+                loadSongIntoRepertoire(e.target.value);
+            });
+
+            dom.btnStrofa1.addEventListener('click', () => {
+                const song = SONGS_DATA[state.spSongKey];
+                state.spStartIdx = 0;
+                state.spEndIdx = Math.max(0, song.part2Start - 1);
+                state.spCurrentIdx = 0;
+                dom.spinSpStart.value = 1;
+                dom.spinSpEnd.value = state.spEndIdx + 1;
+                renderRepertoireGrid();
+                drawRepertoireCanvases();
+            });
+
+            dom.btnStrofa2.addEventListener('click', () => {
+                const song = SONGS_DATA[state.spSongKey];
+                state.spStartIdx = Math.min(song.notes.length - 1, song.part2Start);
+                state.spEndIdx = song.notes.length - 1;
+                state.spCurrentIdx = state.spStartIdx;
+                dom.spinSpStart.value = state.spStartIdx + 1;
+                dom.spinSpEnd.value = state.spEndIdx + 1;
+                renderRepertoireGrid();
+                drawRepertoireCanvases();
+            });
+
+            dom.btnTuttoBrano.addEventListener('click', () => {
+                const song = SONGS_DATA[state.spSongKey];
+                state.spStartIdx = 0;
+                state.spEndIdx = song.notes.length - 1;
+                state.spCurrentIdx = 0;
+                dom.spinSpStart.value = 1;
+                dom.spinSpEnd.value = song.notes.length;
+                renderRepertoireGrid();
+                drawRepertoireCanvases();
+            });
+
+            dom.spinSpStart.addEventListener('change', (e) => {
+                const song = SONGS_DATA[state.spSongKey];
+                const val = Math.max(1, Math.min(song.notes.length, parseInt(e.target.value, 10) || 1));
+                setRepertoireStart(val - 1);
+            });
+
+            dom.spinSpEnd.addEventListener('change', (e) => {
+                const song = SONGS_DATA[state.spSongKey];
+                const val = Math.max(1, Math.min(song.notes.length, parseInt(e.target.value, 10) || 1));
+                setRepertoireEnd(val - 1);
+            });
+
+            dom.btnSpPlay.addEventListener('click', startRepertoirePlayback);
+            dom.btnSpPausa.addEventListener('click', pauseRepertoirePlayback);
+            dom.btnSpStop.addEventListener('click', stopRepertoirePlayback);
+
+            dom.sliderSpTempo.addEventListener('input', (e) => {
+                state.spBpm = parseInt(e.target.value, 10);
+                dom.lblSpBpm.textContent = `${state.spBpm} BPM`;
+            });
+
+            window.addEventListener('resize', () => {
+                if (!dom.modalSpartiti.classList.contains('hidden')) {
+                    drawRepertoireCanvases();
+                }
+            });
+        }
+
+        window.onload = function () {
+            applyLanguage('it');
+            bindEvents();
+            requestAnimationFrame(processAudioFrame);
+        };
+    </script>
+</body>
+</html>
