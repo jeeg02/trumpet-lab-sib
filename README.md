@@ -75,7 +75,11 @@ Visit the [GitHub repository](https://github.com/jeeg02/trumpet-lab-sib) to expl
 
 ## 📜 License
 
-License information will be published here once the project's open-source license has been selected and added to the repository.
+Trumpet Lab Si♭ is free and open-source software, released under the **GNU General Public License v3.0 (GPL-3.0)**.
+
+You are free to use, study, modify and redistribute this software under the terms of the license.
+
+See the [LICENSE](LICENSE) file for the full license text.
 
 ## 🎺 Project
 
